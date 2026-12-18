@@ -26,6 +26,7 @@ Martín ya cargó estas historias. Las claves son las de Jira; el número no es 
 - **MDA-5** Escalar de nivel (1, 2 y 3).
 - **MDA-6** SLA vencido: marcar el ticket y escalarlo.
 - **MDA-7** Reportes para operaciones: abiertos por nivel y cumplimiento de SLA.
+- **MDA-8** SLA: la primera respuesta y el cierre detienen el reloj.
 
 ## Cómo arranca cada grupo
 

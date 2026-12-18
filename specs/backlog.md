@@ -2,10 +2,16 @@
 
 Fases en orden de implementación. Una por historia. Se revisa entre fase y fase. La casilla la tilda verificar_cierre.py en la rama de la fase, antes del PR; llega a main con el merge.
 
-- [x] **[MDA-1](../README.md#historias-cargadas-en-jira)** Crear y consultar tickets. Spec: [001-tickets/spec.md](001-tickets/spec.md). Plan: [001-tickets/plan.md](001-tickets/plan.md). Tareas: [001-tickets/tasks.md](001-tickets/tasks.md).
-- [ ] **[MDA-2](../README.md#historias-cargadas-en-jira)** Asignar y responder tickets. Spec todavía no escrito.
-- [ ] **[MDA-3](../README.md#historias-cargadas-en-jira)** Cerrar tickets. Spec todavía no escrito.
-- [ ] **[MDA-4](../README.md#historias-cargadas-en-jira)** SLA por prioridad: vencimientos de primera respuesta y de resolución. Spec todavía no escrito.
+- [x] ~~**[MDA-1](../README.md#historias-cargadas-en-jira)** Crear y consultar tickets. Spec: [001-tickets/spec.md](001-tickets/spec.md). Plan: [001-tickets/plan.md](001-tickets/plan.md). Tareas: [001-tickets/tasks.md](001-tickets/tasks.md).~~
+- [ ] **[MDA-4](../README.md#historias-cargadas-en-jira)** SLA por prioridad: calcular al crear los vencimientos de primera respuesta y de resolución. Spec todavía no escrito.
+  - Partida: detener el reloj al responder o al cerrar quedó en una historia aparte, en las diferidas.
 - [ ] **[MDA-5](../README.md#historias-cargadas-en-jira)** Escalar de nivel (1, 2 y 3). Spec todavía no escrito.
 - [ ] **[MDA-6](../README.md#historias-cargadas-en-jira)** SLA vencido: marcar el ticket y escalarlo. Spec todavía no escrito.
-- [ ] **[MDA-7](../README.md#historias-cargadas-en-jira)** Reportes para operaciones: abiertos por nivel y cumplimiento de SLA. Spec todavía no escrito.
+  - Necesita las dos fases anteriores y la primera.
+
+## Diferidas
+
+- [ ] **[MDA-2](../README.md#historias-cargadas-en-jira)** Asignar y responder tickets. Diferida: no hace falta para marcar y escalar por SLA.
+- [ ] **[MDA-3](../README.md#historias-cargadas-en-jira)** Cerrar tickets. Diferida: no hace falta para marcar y escalar por SLA.
+- [ ] **[MDA-8](../README.md#historias-cargadas-en-jira)** SLA: la primera respuesta y el cierre detienen el reloj. Diferida: necesita responder y cerrar.
+- [ ] **[MDA-7](../README.md#historias-cargadas-en-jira)** Reportes para operaciones: abiertos por nivel y cumplimiento de SLA. Diferida: mide el cumplimiento sobre los vencidos que marca la fase de SLA vencido.
