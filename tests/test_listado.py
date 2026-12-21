@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from app.db import engine
 from app.modelos import Ticket
 
+AHORA = datetime(2026, 1, 1, tzinfo=UTC)
+
 CUERPO = {
     "titulo": "Corte de red",
     "cliente": "Cliente Sintetico",
@@ -227,9 +229,6 @@ def test_r17_el_listado_sale_por_id_ascendente(cliente):
     assert respuesta.status_code == 200
     ids = [ticket["id"] for ticket in respuesta.json()]
     assert ids == [900000001, 900000002, 900000003]
-
-
-AHORA = datetime(2026, 1, 1, tzinfo=UTC)
 
 CAMPOS_TICKET = {
     "id",

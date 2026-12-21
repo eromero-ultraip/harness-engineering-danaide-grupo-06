@@ -12,8 +12,19 @@ def parsear(texto):
 
 def test_r7_el_ticket_tiene_once_campos(cliente):
     ticket = cliente.post("/tickets", json=CUERPO, headers=encabezado(cliente)).json()
-    assert len(ticket) == 11
-    assert {"creado", "vence_primera_respuesta", "vence_resolucion"} <= set(ticket)
+    assert set(ticket) == {
+        "id",
+        "titulo",
+        "cliente",
+        "descripcion",
+        "prioridad",
+        "categoria",
+        "estado",
+        "nivel",
+        "creado",
+        "vence_primera_respuesta",
+        "vence_resolucion",
+    }
 
 
 def test_r6_las_fechas_tienen_formato_utc_al_segundo(cliente):
@@ -30,6 +41,15 @@ def test_r1_creado_es_el_momento_del_alta(cliente):
     assert antes <= parsear(ticket["creado"]) <= despues
 
 
+def test_r1_creado_y_vencimientos_salen_truncados_al_segundo(cliente, monkeypatch):
+    con_fraccion = datetime(2026, 12, 18, 12, 0, 0, 900000, tzinfo=UTC)
+    monkeypatch.setattr("app.sla.datetime", type("D", (), {"now": staticmethod(lambda tz: con_fraccion)}))
+    ticket = alta(cliente, "urgente")
+    assert ticket["creado"] == "2026-12-18T12:00:00Z"
+    assert ticket["vence_primera_respuesta"] == "2026-12-18T13:00:00Z"
+    assert ticket["vence_resolucion"] == "2026-12-18T16:00:00Z"
+
+
 def alta(cliente, prioridad):
     return cliente.post(
         "/tickets", json={**CUERPO, "prioridad": prioridad}, headers=encabezado(cliente)
@@ -42,12 +62,14 @@ def horas(ticket, campo):
 
 def test_r2_primera_respuesta_por_prioridad(cliente):
     for prioridad, esperado in (("urgente", 1), ("alta", 4), ("media", 8), ("baja", 24)):
-        assert horas(alta(cliente, prioridad), "vence_primera_respuesta") == esperado
+        ticket = alta(cliente, prioridad)
+        assert horas(ticket, "vence_primera_respuesta") == esperado, prioridad
 
 
 def test_r3_resolucion_por_prioridad(cliente):
     for prioridad, esperado in (("urgente", 4), ("alta", 24), ("media", 72), ("baja", 120)):
-        assert horas(alta(cliente, prioridad), "vence_resolucion") == esperado
+        ticket = alta(cliente, prioridad)
+        assert horas(ticket, "vence_resolucion") == esperado, prioridad
 
 
 def test_r4_horas_corridas_sin_descontar_fin_de_semana(cliente, monkeypatch):
@@ -83,6 +105,9 @@ def test_r9_vencer_no_cambia_estado_ni_nivel(cliente, monkeypatch):
     monkeypatch.setattr("app.sla.ahora", lambda: pasado)
     ticket = alta(cliente, "urgente")
     monkeypatch.undo()
+    assert parsear(ticket["vence_resolucion"]) < datetime.now(UTC)
     consulta = cliente.get(f"/tickets/{ticket['id']}", headers=encabezado(cliente)).json()
+    listado = cliente.get("/tickets", headers=encabezado(cliente)).json()
+    assert listado == [consulta]
     assert consulta["estado"] == "abierto"
     assert consulta["nivel"] == 1

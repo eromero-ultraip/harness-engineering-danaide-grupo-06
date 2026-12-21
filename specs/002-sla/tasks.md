@@ -15,7 +15,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 ## [x] T1 — Forma del ticket con las tres fechas
 
 - Criterios: R1, R6, R7. Decisiones: D1, D2, D4, D8.
-- **Test.** En `tests/test_alta.py`, `test_r7_el_ticket_tiene_once_campos` (reemplaza el set de ocho campos) y `test_r6_las_fechas_tienen_formato_utc_al_segundo`: regex `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$`. `test_r1_creado_es_el_momento_del_alta`: `creado` queda entre el instante previo y posterior al POST, truncado.
+- **Test.** En `tests/test_sla.py`, `test_r7_el_ticket_tiene_once_campos` y `test_r6_las_fechas_tienen_formato_utc_al_segundo`: regex `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$`. `test_r1_creado_es_el_momento_del_alta`: `creado` queda entre el instante previo y posterior al POST, truncado.
 - **Código.** Columnas en `app/modelos.py`, `app/sla.py`, alta y `a_dict` en `app/main.py`.
 
 ## [x] T2 — Primera respuesta
@@ -26,7 +26,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - **Test.** `test_r3_resolucion_por_prioridad`: 4, 24, 72 y 120 h.
 
 ## [x] T4 — Horas corridas
-- **Test.** `test_r4_horas_corridas`: con el reloj fijado un sábado a las 23:30:00Z, `urgente` vence el domingo 00:30:00Z. La hora se fija parchando `app.sla.ahora`.
+- **Test.** `test_r4_horas_corridas_sin_descontar_fin_de_semana`: con el reloj fijado un sábado a las 23:30:00Z, `urgente` vence el domingo 00:30:00Z. La hora se fija parchando `app.sla.ahora`.
 
 ## [x] T5 — Consulta y listado
 - **Test.** `test_r5_consulta_y_listado_devuelven_lo_guardado`: crear, consultar y listar; las tres fechas son iguales a las del alta.
