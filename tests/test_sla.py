@@ -48,3 +48,12 @@ def test_r2_primera_respuesta_por_prioridad(cliente):
 def test_r3_resolucion_por_prioridad(cliente):
     for prioridad, esperado in (("urgente", 4), ("alta", 24), ("media", 72), ("baja", 120)):
         assert horas(alta(cliente, prioridad), "vence_resolucion") == esperado
+
+
+def test_r4_horas_corridas_sin_descontar_fin_de_semana(cliente, monkeypatch):
+    sabado = datetime(2026, 12, 19, 23, 30, 0, tzinfo=UTC)
+    monkeypatch.setattr("app.sla.ahora", lambda: sabado)
+    ticket = alta(cliente, "urgente")
+    assert ticket["creado"] == "2026-12-19T23:30:00Z"
+    assert ticket["vence_primera_respuesta"] == "2026-12-20T00:30:00Z"
+    assert ticket["vence_resolucion"] == "2026-12-20T03:30:00Z"
