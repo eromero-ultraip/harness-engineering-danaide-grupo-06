@@ -57,3 +57,12 @@ def test_r4_horas_corridas_sin_descontar_fin_de_semana(cliente, monkeypatch):
     assert ticket["creado"] == "2026-12-19T23:30:00Z"
     assert ticket["vence_primera_respuesta"] == "2026-12-20T00:30:00Z"
     assert ticket["vence_resolucion"] == "2026-12-20T03:30:00Z"
+
+
+def test_r5_consulta_y_listado_devuelven_lo_guardado(cliente):
+    headers = encabezado(cliente)
+    ticket = cliente.post("/tickets", json=CUERPO, headers=headers).json()
+    consulta = cliente.get(f"/tickets/{ticket['id']}", headers=headers).json()
+    listado = cliente.get("/tickets", headers=headers).json()
+    assert consulta == ticket
+    assert listado == [ticket]

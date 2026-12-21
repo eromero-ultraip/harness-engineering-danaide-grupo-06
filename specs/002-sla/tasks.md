@@ -8,7 +8,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T2 Vencimiento de primera respuesta por prioridad | R2 | T1 |
 | [x] T3 Vencimiento de resolución por prioridad | R3 | T1 |
 | [x] T4 Horas corridas | R4 | T2, T3 |
-| [ ] T5 Consulta y listado devuelven lo guardado | R5 | T1 |
+| [x] T5 Consulta y listado devuelven lo guardado | R5 | T1 |
 | [ ] T6 Fechas en el alta rechazadas | R8 | T1 |
 | [ ] T7 Estado y nivel no cambian al vencer | R9 | T1 |
 
@@ -28,7 +28,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 ## [x] T4 — Horas corridas
 - **Test.** `test_r4_horas_corridas`: con el reloj fijado un sábado a las 23:30:00Z, `urgente` vence el domingo 00:30:00Z. La hora se fija parchando `app.sla.ahora`.
 
-## T5 — Consulta y listado
+## [x] T5 — Consulta y listado
 - **Test.** `test_r5_consulta_y_listado_devuelven_lo_guardado`: crear, consultar y listar; las tres fechas son iguales a las del alta.
 
 ## T6 — Fechas en el alta
