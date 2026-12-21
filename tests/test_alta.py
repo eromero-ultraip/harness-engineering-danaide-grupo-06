@@ -33,6 +33,9 @@ def test_r1_un_agente_crea_un_ticket_abierto_en_nivel_1(cliente):
         "categoria",
         "estado",
         "nivel",
+        "creado",
+        "vence_primera_respuesta",
+        "vence_resolucion",
     }
     assert ticket["titulo"] == CUERPO["titulo"]
     assert ticket["cliente"] == CUERPO["cliente"]
