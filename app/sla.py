@@ -1,7 +1,12 @@
 from datetime import UTC, datetime, timedelta
 
-# prioridad -> horas de primera respuesta (horas corridas)
-PRIMERA_RESPUESTA = {"urgente": 1, "alta": 4, "media": 8, "baja": 24}
+# prioridad -> (horas de primera respuesta, horas de resolución), horas corridas
+PLAZOS = {
+    "urgente": (1, 4),
+    "alta": (4, 24),
+    "media": (8, 72),
+    "baja": (24, 120),
+}
 
 
 def ahora() -> datetime:
@@ -9,8 +14,8 @@ def ahora() -> datetime:
 
 
 def vencimientos(creado: datetime, prioridad: str) -> tuple[datetime, datetime]:
-    primera = creado + timedelta(hours=PRIMERA_RESPUESTA[prioridad])
-    return primera, creado
+    primera, resolucion = PLAZOS[prioridad]
+    return creado + timedelta(hours=primera), creado + timedelta(hours=resolucion)
 
 
 def texto(momento: datetime) -> str:

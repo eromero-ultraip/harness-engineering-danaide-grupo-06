@@ -6,7 +6,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | --- | --- | --- |
 | [x] T1 Forma del ticket con las tres fechas | R1, R6, R7 | — |
 | [x] T2 Vencimiento de primera respuesta por prioridad | R2 | T1 |
-| [ ] T3 Vencimiento de resolución por prioridad | R3 | T1 |
+| [x] T3 Vencimiento de resolución por prioridad | R3 | T1 |
 | [ ] T4 Horas corridas | R4 | T2, T3 |
 | [ ] T5 Consulta y listado devuelven lo guardado | R5 | T1 |
 | [ ] T6 Fechas en el alta rechazadas | R8 | T1 |
@@ -22,7 +22,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - **Test.** `tests/test_sla.py::test_r2_primera_respuesta_por_prioridad`: urgente 1 h, alta 4 h, media 8 h, baja 24 h sobre `creado`.
 - **Código.** Tabla `PLAZOS`.
 
-## T3 — Resolución
+## [x] T3 — Resolución
 - **Test.** `test_r3_resolucion_por_prioridad`: 4, 24, 72 y 120 h.
 
 ## T4 — Horas corridas

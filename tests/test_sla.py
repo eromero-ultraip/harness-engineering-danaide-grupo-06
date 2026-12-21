@@ -43,3 +43,8 @@ def horas(ticket, campo):
 def test_r2_primera_respuesta_por_prioridad(cliente):
     for prioridad, esperado in (("urgente", 1), ("alta", 4), ("media", 8), ("baja", 24)):
         assert horas(alta(cliente, prioridad), "vence_primera_respuesta") == esperado
+
+
+def test_r3_resolucion_por_prioridad(cliente):
+    for prioridad, esperado in (("urgente", 4), ("alta", 24), ("media", 72), ("baja", 120)):
+        assert horas(alta(cliente, prioridad), "vence_resolucion") == esperado
