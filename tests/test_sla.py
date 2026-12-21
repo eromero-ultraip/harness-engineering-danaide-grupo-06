@@ -1,6 +1,10 @@
 import re
 from datetime import UTC, datetime
 
+from sqlalchemy.orm import Session
+
+from app.db import engine
+from app.modelos import Ticket
 from tests.test_alta import CUERPO, encabezado
 
 FORMATO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
@@ -48,6 +52,10 @@ def test_r1_creado_y_vencimientos_salen_truncados_al_segundo(cliente, monkeypatc
     assert ticket["creado"] == "2026-12-18T12:00:00Z"
     assert ticket["vence_primera_respuesta"] == "2026-12-18T13:00:00Z"
     assert ticket["vence_resolucion"] == "2026-12-18T16:00:00Z"
+    with Session(engine) as sesion:
+        guardado = sesion.get(Ticket, ticket["id"])
+        assert guardado.creado.microsecond == 0
+        assert guardado.vence_primera_respuesta.microsecond == 0
 
 
 def alta(cliente, prioridad):
