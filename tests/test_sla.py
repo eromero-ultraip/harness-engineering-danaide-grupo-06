@@ -66,3 +66,13 @@ def test_r5_consulta_y_listado_devuelven_lo_guardado(cliente):
     listado = cliente.get("/tickets", headers=headers).json()
     assert consulta == ticket
     assert listado == [ticket]
+
+
+def test_r8_el_alta_rechaza_las_fechas(cliente):
+    headers = encabezado(cliente)
+    for campo in ("creado", "vence_primera_respuesta", "vence_resolucion"):
+        r = cliente.post(
+            "/tickets", json={**CUERPO, campo: "2026-01-01T00:00:00Z"}, headers=headers
+        )
+        assert r.status_code == 422
+        assert r.json() == {"detail": "campo_no_permitido"}

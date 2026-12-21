@@ -9,7 +9,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T3 Vencimiento de resolución por prioridad | R3 | T1 |
 | [x] T4 Horas corridas | R4 | T2, T3 |
 | [x] T5 Consulta y listado devuelven lo guardado | R5 | T1 |
-| [ ] T6 Fechas en el alta rechazadas | R8 | T1 |
+| [x] T6 Fechas en el alta rechazadas | R8 | T1 |
 | [ ] T7 Estado y nivel no cambian al vencer | R9 | T1 |
 
 ## [x] T1 — Forma del ticket con las tres fechas
@@ -31,7 +31,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 ## [x] T5 — Consulta y listado
 - **Test.** `test_r5_consulta_y_listado_devuelven_lo_guardado`: crear, consultar y listar; las tres fechas son iguales a las del alta.
 
-## T6 — Fechas en el alta
+## [x] T6 — Fechas en el alta
 - **Test.** `test_r8_el_alta_rechaza_las_fechas`: cada una de las tres en el cuerpo da 422 `campo_no_permitido`.
 
 ## T7 — Estado y nivel
