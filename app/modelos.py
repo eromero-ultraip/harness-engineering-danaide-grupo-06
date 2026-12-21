@@ -1,4 +1,6 @@
-from sqlalchemy import Text
+from datetime import datetime
+
+from sqlalchemy import DateTime, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -26,3 +28,6 @@ class Ticket(Base):
     categoria: Mapped[str] = mapped_column(Text)
     estado: Mapped[str] = mapped_column(Text)
     nivel: Mapped[int]
+    creado: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    vence_primera_respuesta: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    vence_resolucion: Mapped[datetime] = mapped_column(DateTime(timezone=True))

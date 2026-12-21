@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 
 | Tarea | Criterios | Depende de |
 | --- | --- | --- |
-| [ ] T1 Forma del ticket con las tres fechas | R1, R6, R7 | — |
+| [x] T1 Forma del ticket con las tres fechas | R1, R6, R7 | — |
 | [ ] T2 Vencimiento de primera respuesta por prioridad | R2 | T1 |
 | [ ] T3 Vencimiento de resolución por prioridad | R3 | T1 |
 | [ ] T4 Horas corridas | R4 | T2, T3 |
@@ -12,7 +12,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [ ] T6 Fechas en el alta rechazadas | R8 | T1 |
 | [ ] T7 Estado y nivel no cambian al vencer | R9 | T1 |
 
-## T1 — Forma del ticket con las tres fechas
+## [x] T1 — Forma del ticket con las tres fechas
 
 - Criterios: R1, R6, R7. Decisiones: D1, D2, D4, D8.
 - **Test.** En `tests/test_alta.py`, `test_r7_el_ticket_tiene_once_campos` (reemplaza el set de ocho campos) y `test_r6_las_fechas_tienen_formato_utc_al_segundo`: regex `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$`. `test_r1_creado_es_el_momento_del_alta`: `creado` queda entre el instante previo y posterior al POST, truncado.

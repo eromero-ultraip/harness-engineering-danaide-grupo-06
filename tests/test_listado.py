@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
 from app.db import engine
@@ -208,7 +210,17 @@ def test_r17_el_listado_sale_por_id_ascendente(cliente):
     # altos para no chocar con la secuencia; el fixture `cliente` vacía la tabla en cada test.
     with Session(engine) as sesion:
         for identificador in (900000003, 900000001, 900000002):
-            sesion.add(Ticket(id=identificador, estado="abierto", nivel=1, **CUERPO))
+            sesion.add(
+                Ticket(
+                    id=identificador,
+                    estado="abierto",
+                    nivel=1,
+                    creado=AHORA,
+                    vence_primera_respuesta=AHORA,
+                    vence_resolucion=AHORA,
+                    **CUERPO,
+                )
+            )
             sesion.commit()
 
     respuesta = cliente.get("/tickets", headers=encabezado(cliente))
@@ -216,6 +228,8 @@ def test_r17_el_listado_sale_por_id_ascendente(cliente):
     ids = [ticket["id"] for ticket in respuesta.json()]
     assert ids == [900000001, 900000002, 900000003]
 
+
+AHORA = datetime(2026, 1, 1, tzinfo=UTC)
 
 CAMPOS_TICKET = {
     "id",
@@ -226,6 +240,9 @@ CAMPOS_TICKET = {
     "categoria",
     "estado",
     "nivel",
+    "creado",
+    "vence_primera_respuesta",
+    "vence_resolucion",
 }
 
 

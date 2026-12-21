@@ -13,6 +13,7 @@ from app.config import TOKEN_HORAS, TOKEN_SECRETO
 from app.db import engine
 from app.errores import CATEGORIAS, PRIORIDADES, codigo_alta, validacion
 from app.modelos import Base, Ticket, Usuario
+from app import sla
 from app.semilla import cargar, hasher
 
 
@@ -68,6 +69,9 @@ def a_dict(ticket: Ticket):
         "categoria": ticket.categoria,
         "estado": ticket.estado,
         "nivel": ticket.nivel,
+        "creado": sla.texto(ticket.creado),
+        "vence_primera_respuesta": sla.texto(ticket.vence_primera_respuesta),
+        "vence_resolucion": sla.texto(ticket.vence_resolucion),
     }
 
 
@@ -101,6 +105,8 @@ def crear_ticket(cuerpo: dict, _agente=Depends(exigir_agente)):
     codigo = codigo_alta(cuerpo)
     if codigo is not None:
         raise HTTPException(status_code=422, detail=codigo)
+    creado = sla.ahora()
+    primera, resolucion = sla.vencimientos(creado, cuerpo["prioridad"])
     with Session(engine) as sesion:
         ticket = Ticket(
             titulo=cuerpo["titulo"].strip(),
@@ -110,6 +116,9 @@ def crear_ticket(cuerpo: dict, _agente=Depends(exigir_agente)):
             categoria=cuerpo["categoria"],
             estado="abierto",
             nivel=1,
+            creado=creado,
+            vence_primera_respuesta=primera,
+            vence_resolucion=resolucion,
         )
         sesion.add(ticket)
         sesion.commit()

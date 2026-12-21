@@ -1,0 +1,31 @@
+import re
+from datetime import UTC, datetime
+
+from tests.test_alta import CUERPO, encabezado
+
+FORMATO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+
+
+def parsear(texto):
+    return datetime.strptime(texto, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+
+
+def test_r7_el_ticket_tiene_once_campos(cliente):
+    ticket = cliente.post("/tickets", json=CUERPO, headers=encabezado(cliente)).json()
+    assert len(ticket) == 11
+    assert {"creado", "vence_primera_respuesta", "vence_resolucion"} <= set(ticket)
+
+
+def test_r6_las_fechas_tienen_formato_utc_al_segundo(cliente):
+    ticket = cliente.post("/tickets", json=CUERPO, headers=encabezado(cliente)).json()
+    for campo in ("creado", "vence_primera_respuesta", "vence_resolucion"):
+        assert FORMATO.match(ticket[campo]), campo
+
+
+def test_r1_creado_es_el_momento_del_alta(cliente):
+    headers = encabezado(cliente)
+    antes = datetime.now(UTC).replace(microsecond=0)
+    ticket = cliente.post("/tickets", json=CUERPO, headers=headers).json()
+    despues = datetime.now(UTC)
+    assert antes <= parsear(ticket["creado"]) <= despues
+
