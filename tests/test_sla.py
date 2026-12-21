@@ -76,3 +76,13 @@ def test_r8_el_alta_rechaza_las_fechas(cliente):
         )
         assert r.status_code == 422
         assert r.json() == {"detail": "campo_no_permitido"}
+
+
+def test_r9_vencer_no_cambia_estado_ni_nivel(cliente, monkeypatch):
+    pasado = datetime(2020, 1, 1, tzinfo=UTC)
+    monkeypatch.setattr("app.sla.ahora", lambda: pasado)
+    ticket = alta(cliente, "urgente")
+    monkeypatch.undo()
+    consulta = cliente.get(f"/tickets/{ticket['id']}", headers=encabezado(cliente)).json()
+    assert consulta["estado"] == "abierto"
+    assert consulta["nivel"] == 1
