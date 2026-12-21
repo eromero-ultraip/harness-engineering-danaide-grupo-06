@@ -5,7 +5,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | Tarea | Criterios | Depende de |
 | --- | --- | --- |
 | [x] T1 Forma del ticket con las tres fechas | R1, R6, R7 | — |
-| [ ] T2 Vencimiento de primera respuesta por prioridad | R2 | T1 |
+| [x] T2 Vencimiento de primera respuesta por prioridad | R2 | T1 |
 | [ ] T3 Vencimiento de resolución por prioridad | R3 | T1 |
 | [ ] T4 Horas corridas | R4 | T2, T3 |
 | [ ] T5 Consulta y listado devuelven lo guardado | R5 | T1 |
@@ -18,7 +18,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - **Test.** En `tests/test_alta.py`, `test_r7_el_ticket_tiene_once_campos` (reemplaza el set de ocho campos) y `test_r6_las_fechas_tienen_formato_utc_al_segundo`: regex `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$`. `test_r1_creado_es_el_momento_del_alta`: `creado` queda entre el instante previo y posterior al POST, truncado.
 - **Código.** Columnas en `app/modelos.py`, `app/sla.py`, alta y `a_dict` en `app/main.py`.
 
-## T2 — Primera respuesta
+## [x] T2 — Primera respuesta
 - **Test.** `tests/test_sla.py::test_r2_primera_respuesta_por_prioridad`: urgente 1 h, alta 4 h, media 8 h, baja 24 h sobre `creado`.
 - **Código.** Tabla `PLAZOS`.
 

@@ -29,3 +29,17 @@ def test_r1_creado_es_el_momento_del_alta(cliente):
     despues = datetime.now(UTC)
     assert antes <= parsear(ticket["creado"]) <= despues
 
+
+def alta(cliente, prioridad):
+    return cliente.post(
+        "/tickets", json={**CUERPO, "prioridad": prioridad}, headers=encabezado(cliente)
+    ).json()
+
+
+def horas(ticket, campo):
+    return (parsear(ticket[campo]) - parsear(ticket["creado"])).total_seconds() / 3600
+
+
+def test_r2_primera_respuesta_por_prioridad(cliente):
+    for prioridad, esperado in (("urgente", 1), ("alta", 4), ("media", 8), ("baja", 24)):
+        assert horas(alta(cliente, prioridad), "vence_primera_respuesta") == esperado
