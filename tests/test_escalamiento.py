@@ -1,5 +1,7 @@
+from datetime import UTC, datetime
+
 from tests.test_alta import encabezado
-from tests.test_sla import alta
+from tests.test_sla import FORMATO, alta
 
 
 def escalar(cliente, ticket_id, headers=None, **kwargs):
@@ -31,3 +33,47 @@ def test_r3_escalar_no_cambia_otros_campos(cliente):
     ticket = alta(cliente, "urgente")
     escalar(cliente, ticket["id"])
     assert consultar(cliente, ticket["id"]) == {**ticket, "nivel": 2}
+
+
+def historial(cliente, ticket_id, headers=None):
+    if headers is None:
+        headers = encabezado(cliente)
+    return cliente.get(f"/tickets/{ticket_id}/escalamientos", headers=headers)
+
+
+def test_r4_escalar_registra_nivel_momento_y_agente(cliente, monkeypatch):
+    ticket = alta(cliente, "alta")
+    momento = datetime(2026, 12, 19, 23, 30, 5, tzinfo=UTC)
+    monkeypatch.setattr("app.sla.ahora", lambda: momento)
+    escalar(cliente, ticket["id"])
+    assert historial(cliente, ticket["id"]).json() == [
+        {"nivel": 2, "momento": "2026-12-19T23:30:05Z", "agente": "agente"}
+    ]
+
+
+def test_r7_el_historial_sale_ordenado_por_nivel(cliente):
+    ticket = alta(cliente, "alta")
+    otro = alta(cliente, "alta")
+    escalar(cliente, ticket["id"])
+    escalar(cliente, otro["id"])
+    escalar(cliente, ticket["id"])
+    respuesta = historial(cliente, ticket["id"])
+    assert respuesta.status_code == 200
+    assert [entrada["nivel"] for entrada in respuesta.json()] == [2, 3]
+
+
+def test_r7_sin_escalamientos_el_historial_es_vacio(cliente):
+    ticket = alta(cliente, "alta")
+    respuesta = historial(cliente, ticket["id"])
+    assert respuesta.status_code == 200
+    assert respuesta.json() == []
+
+
+def test_r8_cada_entrada_tiene_tres_campos(cliente):
+    ticket = alta(cliente, "alta")
+    escalar(cliente, ticket["id"])
+    (entrada,) = historial(cliente, ticket["id"]).json()
+    assert set(entrada) == {"nivel", "momento", "agente"}
+    assert type(entrada["nivel"]) is int
+    assert type(entrada["agente"]) is str
+    assert FORMATO.match(entrada["momento"])

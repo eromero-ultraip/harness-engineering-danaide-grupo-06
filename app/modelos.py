@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, Text
+from sqlalchemy import DateTime, ForeignKey, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -31,3 +31,14 @@ class Ticket(Base):
     creado: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     vence_primera_respuesta: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     vence_resolucion: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Escalamiento(Base):
+    __tablename__ = "escalamientos"
+
+    ticket_id: Mapped[int] = mapped_column(
+        ForeignKey("tickets.id", ondelete="CASCADE"), primary_key=True
+    )
+    nivel: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    momento: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    agente: Mapped[str] = mapped_column(Text)

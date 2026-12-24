@@ -5,7 +5,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | Tarea | Criterios | Depende de |
 | --- | --- | --- |
 | [x] T1 Subir un nivel | R1, R2, R3 | — |
-| [ ] T2 Guardar y consultar el historial | R4, R7, R8 | T1 |
+| [x] T2 Guardar y consultar el historial | R4, R7, R8 | T1 |
 | [ ] T3 Tope en nivel 3 | R5, R6 | T2 |
 | [ ] T4 Token y rol | R9, R10 | T2 |
 | [ ] T5 Identificador | R11, R12 | T2 |
@@ -19,7 +19,7 @@ T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan e
 - **Test.** `test_r1_escalar_sube_un_nivel` (1→2→3), `test_r2_escalar_devuelve_el_ticket` (200, once campos) y `test_r3_escalar_no_cambia_otros_campos`.
 - **Código.** `POST /tickets/{id}/escalamientos` en `app/main.py`.
 
-## [ ] T2 — Historial
+## [x] T2 — Historial
 
 - Criterios: R4, R7, R8. Decisiones: D2, D4, D7.
 - **Test.** `test_r4_escalar_registra_nivel_momento_y_agente` (con `app.sla.ahora` parchado), `test_r7_el_historial_sale_ordenado_por_nivel`, `test_r7_sin_escalamientos_el_historial_es_vacio` y `test_r8_cada_entrada_tiene_tres_campos`.

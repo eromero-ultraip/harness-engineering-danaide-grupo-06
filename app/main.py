@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.config import TOKEN_HORAS, TOKEN_SECRETO
 from app.db import engine
 from app.errores import CATEGORIAS, PRIORIDADES, codigo_alta, validacion
-from app.modelos import Base, Ticket, Usuario
+from app.modelos import Base, Escalamiento, Ticket, Usuario
 from app import sla
 from app.semilla import cargar, hasher
 
@@ -146,16 +146,45 @@ def consultar_ticket(id: str, _agente=Depends(exigir_agente)):
 
 
 @app.post("/tickets/{id}/escalamientos")
-def escalar_ticket(id: str, _agente=Depends(exigir_agente)):
+def escalar_ticket(id: str, agente=Depends(exigir_agente)):
     numero = identificador_valido(id)
     with Session(engine) as sesion:
         ticket = sesion.get(Ticket, numero, with_for_update=True)
         if ticket is None:
             raise HTTPException(status_code=404, detail="identificador_inexistente")
         ticket.nivel += 1
+        sesion.add(
+            Escalamiento(
+                ticket_id=ticket.id,
+                nivel=ticket.nivel,
+                momento=sla.ahora(),
+                agente=agente["sub"],
+            )
+        )
         sesion.commit()
         sesion.refresh(ticket)
         return a_dict(ticket)
+
+
+@app.get("/tickets/{id}/escalamientos")
+def consultar_escalamientos(id: str, _agente=Depends(exigir_agente)):
+    numero = identificador_valido(id)
+    with Session(engine) as sesion:
+        if sesion.get(Ticket, numero) is None:
+            raise HTTPException(status_code=404, detail="identificador_inexistente")
+        consulta = (
+            select(Escalamiento)
+            .where(Escalamiento.ticket_id == numero)
+            .order_by(Escalamiento.nivel)
+        )
+        return [
+            {
+                "nivel": entrada.nivel,
+                "momento": sla.texto(entrada.momento),
+                "agente": entrada.agente,
+            }
+            for entrada in sesion.scalars(consulta)
+        ]
 
 
 @app.get("/tickets")
