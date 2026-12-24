@@ -2,7 +2,7 @@ import time
 from contextlib import asynccontextmanager
 
 import jwt
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
@@ -12,9 +12,13 @@ from sqlalchemy.orm import Session
 from app.config import TOKEN_HORAS, TOKEN_SECRETO
 from app.db import engine
 from app.errores import CATEGORIAS, PRIORIDADES, codigo_alta, validacion
-from app.modelos import Base, Ticket, Usuario
+from app.modelos import Base, Escalamiento, Ticket, Usuario
 from app import sla
 from app.semilla import cargar, hasher
+
+
+NIVEL_MAXIMO = 3
+ID_MAXIMO = 2**31 - 1
 
 
 @asynccontextmanager
@@ -49,6 +53,10 @@ def exigir_agente(authorization: str | None = Header(default=None)):
     if datos.get("rol") != "agente":
         raise HTTPException(status_code=403, detail="rol_no_autorizado")
     return datos
+
+
+async def leer_cuerpo(request: Request) -> bytes:
+    return await request.body()
 
 
 def patron_literal(texto: str) -> str:
@@ -127,12 +135,14 @@ def crear_ticket(cuerpo: dict, _agente=Depends(exigir_agente)):
 
 
 def identificador_valido(valor: str) -> int:
-    if not valor.isdigit():
+    digitos = valor.lstrip("0")
+    if not (valor.isascii() and valor.isdigit()) or not digitos:
         raise HTTPException(status_code=422, detail="identificador_invalido")
-    numero = int(valor)
-    if numero < 1:
-        raise HTTPException(status_code=422, detail="identificador_invalido")
-    return numero
+    # Un entero que no entra en la columna no puede existir. El largo se mira
+    # antes de convertir porque int() rechaza textos de miles de dígitos.
+    if len(digitos) > len(str(ID_MAXIMO)) or int(digitos) > ID_MAXIMO:
+        raise HTTPException(status_code=404, detail="identificador_inexistente")
+    return int(digitos)
 
 
 @app.get("/tickets/{id}")
@@ -143,6 +153,56 @@ def consultar_ticket(id: str, _agente=Depends(exigir_agente)):
         if ticket is None:
             raise HTTPException(status_code=404, detail="identificador_inexistente")
         return a_dict(ticket)
+
+
+@app.post("/tickets/{id}/escalamientos")
+def escalar_ticket(
+    id: str,
+    agente=Depends(exigir_agente),
+    cuerpo: bytes = Depends(leer_cuerpo),
+):
+    numero = identificador_valido(id)
+    with Session(engine) as sesion:
+        ticket = sesion.get(Ticket, numero, with_for_update=True)
+        if ticket is None:
+            raise HTTPException(status_code=404, detail="identificador_inexistente")
+        if cuerpo:
+            raise HTTPException(status_code=422, detail="campo_no_permitido")
+        if ticket.nivel >= NIVEL_MAXIMO:
+            raise HTTPException(status_code=409, detail="nivel_maximo")
+        ticket.nivel += 1
+        sesion.add(
+            Escalamiento(
+                ticket_id=ticket.id,
+                nivel=ticket.nivel,
+                momento=sla.ahora(),
+                agente=agente["sub"],
+            )
+        )
+        sesion.commit()
+        sesion.refresh(ticket)
+        return a_dict(ticket)
+
+
+@app.get("/tickets/{id}/escalamientos")
+def consultar_escalamientos(id: str, _agente=Depends(exigir_agente)):
+    numero = identificador_valido(id)
+    with Session(engine) as sesion:
+        if sesion.get(Ticket, numero) is None:
+            raise HTTPException(status_code=404, detail="identificador_inexistente")
+        consulta = (
+            select(Escalamiento)
+            .where(Escalamiento.ticket_id == numero)
+            .order_by(Escalamiento.nivel)
+        )
+        return [
+            {
+                "nivel": entrada.nivel,
+                "momento": sla.texto(entrada.momento),
+                "agente": entrada.agente,
+            }
+            for entrada in sesion.scalars(consulta)
+        ]
 
 
 @app.get("/tickets")
