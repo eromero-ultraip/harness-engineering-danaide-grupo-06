@@ -130,3 +130,16 @@ def test_r10_otro_rol_se_rechaza(cliente):
             assert respuesta.status_code == 403
             assert respuesta.json() == {"detail": "rol_no_autorizado"}
     assert consultar(cliente, existe)["nivel"] == 1
+
+
+def test_r11_identificador_invalido(cliente):
+    for ticket_id in ("abc", "1.5", "0", "-1"):
+        for respuesta in rutas(cliente, ticket_id, None):
+            assert respuesta.status_code == 422, ticket_id
+            assert respuesta.json() == {"detail": "identificador_invalido"}
+
+
+def test_r12_identificador_inexistente(cliente):
+    for respuesta in rutas(cliente, 999999, None):
+        assert respuesta.status_code == 404
+        assert respuesta.json() == {"detail": "identificador_inexistente"}

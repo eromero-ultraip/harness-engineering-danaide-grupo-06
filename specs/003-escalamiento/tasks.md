@@ -8,7 +8,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T2 Guardar y consultar el historial | R4, R7, R8 | T1 |
 | [x] T3 Tope en nivel 3 | R5, R6 | T2 |
 | [x] T4 Token y rol | R9, R10 | T2 |
-| [ ] T5 Identificador | R11, R12 | T2 |
+| [x] T5 Identificador | R11, R12 | T2 |
 | [ ] T6 Cuerpo rechazado | R13 | T3 |
 
 T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan esas reglas (D6). Para verlos fallar, quitar la regla un momento y volver a ponerla.
@@ -36,7 +36,7 @@ T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan e
 - Criterios: R9, R10. Decisiones: D6.
 - **Test.** `test_r9_sin_token_valido_se_rechaza` y `test_r10_otro_rol_se_rechaza`, para las dos rutas, también con un identificador que no existe.
 
-## [ ] T5 — Identificador
+## [x] T5 — Identificador
 
 - Criterios: R11, R12. Decisiones: D6.
 - **Test.** `test_r11_identificador_invalido` (texto, decimal, cero, negativo) y `test_r12_identificador_inexistente`, para las dos rutas.
