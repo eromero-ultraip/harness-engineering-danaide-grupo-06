@@ -32,6 +32,7 @@ Después de un escalamiento, `nivel` puede valer `2` o `3`. El `nivel` igual a `
 - **R10.** Si el token Bearer válido no tiene el rol `agente`, entonces el sistema debe rechazar escalar y consultar el historial con HTTP 403 y `rol_no_autorizado`, antes de buscar el ticket.
 - **R11.** Si al escalar o consultar el historial el identificador no es un entero mayor o igual a 1, entonces el sistema debe rechazar el pedido con HTTP 422 y `identificador_invalido`.
 - **R12.** Si al escalar o consultar el historial el identificador es un entero mayor o igual a 1 que no existe, entonces el sistema debe rechazar el pedido con HTTP 404 y `identificador_inexistente`.
+- **R13.** Si el pedido de escalar trae un cuerpo, aunque sea `{}`, entonces el sistema debe rechazarlo con HTTP 422 y `campo_no_permitido`, después de comprobar token, rol, identificador y existencia, y antes de mirar el nivel.
 
 ## Fuera de alcance
 
@@ -45,5 +46,4 @@ Después de un escalamiento, `nivel` puede valer `2` o `3`. El `nivel` igual a `
 
 ## Preguntas abiertas
 
-- **Cuerpo en el pedido de escalar.** La operación no recibe datos. Si igual llega un cuerpo, por ejemplo `{"nivel": 3}`, ¿se ignora o se rechaza con `campo_no_permitido`, como en el alta?
-- **Para MDA-6.** Un escalamiento automático no tiene usuario del token. ¿Qué va en `agente`? Se puede decidir en esa fase.
+- **Para MDA-6.** Un escalamiento automático no tiene usuario del token. ¿Qué va en `agente`? Se decide en esa fase.
