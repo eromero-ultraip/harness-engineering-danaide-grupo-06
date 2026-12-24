@@ -77,3 +77,25 @@ def test_r8_cada_entrada_tiene_tres_campos(cliente):
     assert type(entrada["nivel"]) is int
     assert type(entrada["agente"]) is str
     assert FORMATO.match(entrada["momento"])
+
+
+def en_nivel_3(cliente):
+    ticket = alta(cliente, "alta")
+    escalar(cliente, ticket["id"])
+    escalar(cliente, ticket["id"])
+    return ticket["id"]
+
+
+def test_r5_en_nivel_3_se_rechaza(cliente):
+    respuesta = escalar(cliente, en_nivel_3(cliente))
+    assert respuesta.status_code == 409
+    assert respuesta.json() == {"detail": "nivel_maximo"}
+
+
+def test_r6_el_rechazo_no_cambia_ticket_ni_historial(cliente):
+    ticket_id = en_nivel_3(cliente)
+    ticket = consultar(cliente, ticket_id)
+    entradas = historial(cliente, ticket_id).json()
+    escalar(cliente, ticket_id)
+    assert consultar(cliente, ticket_id) == ticket
+    assert historial(cliente, ticket_id).json() == entradas

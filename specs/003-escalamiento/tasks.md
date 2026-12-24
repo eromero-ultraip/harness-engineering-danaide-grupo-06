@@ -6,7 +6,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | --- | --- | --- |
 | [x] T1 Subir un nivel | R1, R2, R3 | — |
 | [x] T2 Guardar y consultar el historial | R4, R7, R8 | T1 |
-| [ ] T3 Tope en nivel 3 | R5, R6 | T2 |
+| [x] T3 Tope en nivel 3 | R5, R6 | T2 |
 | [ ] T4 Token y rol | R9, R10 | T2 |
 | [ ] T5 Identificador | R11, R12 | T2 |
 | [ ] T6 Cuerpo rechazado | R13 | T3 |
@@ -25,7 +25,7 @@ T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan e
 - **Test.** `test_r4_escalar_registra_nivel_momento_y_agente` (con `app.sla.ahora` parchado), `test_r7_el_historial_sale_ordenado_por_nivel`, `test_r7_sin_escalamientos_el_historial_es_vacio` y `test_r8_cada_entrada_tiene_tres_campos`.
 - **Código.** Modelo `Escalamiento` en `app/modelos.py`; alta de la fila y `GET` en `app/main.py`.
 
-## [ ] T3 — Tope en nivel 3
+## [x] T3 — Tope en nivel 3
 
 - Criterios: R5, R6. Decisiones: D3.
 - **Test.** `test_r5_en_nivel_3_se_rechaza` (409 `nivel_maximo`) y `test_r6_el_rechazo_no_cambia_ticket_ni_historial`.

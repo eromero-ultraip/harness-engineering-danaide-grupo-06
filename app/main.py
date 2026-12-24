@@ -17,6 +17,9 @@ from app import sla
 from app.semilla import cargar, hasher
 
 
+NIVEL_MAXIMO = 3
+
+
 @asynccontextmanager
 async def lifespan(_aplicacion: FastAPI):
     Base.metadata.create_all(engine)
@@ -152,6 +155,8 @@ def escalar_ticket(id: str, agente=Depends(exigir_agente)):
         ticket = sesion.get(Ticket, numero, with_for_update=True)
         if ticket is None:
             raise HTTPException(status_code=404, detail="identificador_inexistente")
+        if ticket.nivel >= NIVEL_MAXIMO:
+            raise HTTPException(status_code=409, detail="nivel_maximo")
         ticket.nivel += 1
         sesion.add(
             Escalamiento(
