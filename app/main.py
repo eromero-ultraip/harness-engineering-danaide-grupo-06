@@ -145,6 +145,19 @@ def consultar_ticket(id: str, _agente=Depends(exigir_agente)):
         return a_dict(ticket)
 
 
+@app.post("/tickets/{id}/escalamientos")
+def escalar_ticket(id: str, _agente=Depends(exigir_agente)):
+    numero = identificador_valido(id)
+    with Session(engine) as sesion:
+        ticket = sesion.get(Ticket, numero, with_for_update=True)
+        if ticket is None:
+            raise HTTPException(status_code=404, detail="identificador_inexistente")
+        ticket.nivel += 1
+        sesion.commit()
+        sesion.refresh(ticket)
+        return a_dict(ticket)
+
+
 @app.get("/tickets")
 def listar_tickets(
     prioridad: str | None = None,

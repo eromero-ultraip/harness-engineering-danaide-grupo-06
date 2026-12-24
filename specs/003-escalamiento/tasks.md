@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 
 | Tarea | Criterios | Depende de |
 | --- | --- | --- |
-| [ ] T1 Subir un nivel | R1, R2, R3 | — |
+| [x] T1 Subir un nivel | R1, R2, R3 | — |
 | [ ] T2 Guardar y consultar el historial | R4, R7, R8 | T1 |
 | [ ] T3 Tope en nivel 3 | R5, R6 | T2 |
 | [ ] T4 Token y rol | R9, R10 | T2 |
@@ -13,7 +13,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 
 T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan esas reglas (D6). Para verlos fallar, quitar la regla un momento y volver a ponerla.
 
-## [ ] T1 — Subir un nivel
+## [x] T1 — Subir un nivel
 
 - Criterios: R1, R2, R3. Decisiones: D1, D3, D6.
 - **Test.** `test_r1_escalar_sube_un_nivel` (1→2→3), `test_r2_escalar_devuelve_el_ticket` (200, once campos) y `test_r3_escalar_no_cambia_otros_campos`.
