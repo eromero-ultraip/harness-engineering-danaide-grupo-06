@@ -168,3 +168,20 @@ def test_r13_el_cuerpo_se_mira_despues_de_la_existencia(cliente):
     respuesta = escalar(cliente, 999999, content=b"{}")
     assert respuesta.status_code == 404
     assert respuesta.json() == {"detail": "identificador_inexistente"}
+
+
+ENORMES = ("2147483648", "9223372036854775808", "9" * 5000)
+
+
+def test_r11_digitos_que_no_son_un_entero(cliente):
+    for ticket_id in ("%C2%B2", "%D9%A3", "000"):
+        for respuesta in rutas(cliente, ticket_id, None):
+            assert respuesta.status_code == 422, ticket_id
+            assert respuesta.json() == {"detail": "identificador_invalido"}
+
+
+def test_r12_identificador_mas_grande_que_la_columna(cliente):
+    for ticket_id in ENORMES:
+        for respuesta in rutas(cliente, ticket_id, None):
+            assert respuesta.status_code == 404, ticket_id[:20]
+            assert respuesta.json() == {"detail": "identificador_inexistente"}

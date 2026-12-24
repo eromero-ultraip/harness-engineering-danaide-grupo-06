@@ -18,6 +18,7 @@ from app.semilla import cargar, hasher
 
 
 NIVEL_MAXIMO = 3
+ID_MAXIMO = 2**31 - 1
 
 
 @asynccontextmanager
@@ -134,12 +135,14 @@ def crear_ticket(cuerpo: dict, _agente=Depends(exigir_agente)):
 
 
 def identificador_valido(valor: str) -> int:
-    if not valor.isdigit():
+    digitos = valor.lstrip("0")
+    if not (valor.isascii() and valor.isdigit()) or not digitos:
         raise HTTPException(status_code=422, detail="identificador_invalido")
-    numero = int(valor)
-    if numero < 1:
-        raise HTTPException(status_code=422, detail="identificador_invalido")
-    return numero
+    # Un entero que no entra en la columna no puede existir. El largo se mira
+    # antes de convertir porque int() rechaza textos de miles de dígitos.
+    if len(digitos) > len(str(ID_MAXIMO)) or int(digitos) > ID_MAXIMO:
+        raise HTTPException(status_code=404, detail="identificador_inexistente")
+    return int(digitos)
 
 
 @app.get("/tickets/{id}")

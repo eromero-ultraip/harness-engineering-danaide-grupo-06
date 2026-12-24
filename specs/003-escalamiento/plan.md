@@ -17,10 +17,11 @@ Spec: [spec.md](spec.md). Acuerdos: [constitution.md](../../constitution.md). Es
 | D5 | El cuerpo se lee crudo (`request.body()`); si no está vacío, `campo_no_permitido`. | Rechaza también `{}` o un texto que no es JSON, y respeta el orden de R13. | Declarar un modelo: FastAPI lo validaría antes de buscar el ticket. | R13 |
 | D6 | Token, rol e identificador reusan `exigir_agente` e `identificador_valido`. | Mismos códigos y mismo orden que MDA-1. | Reglas propias. | R9, R10, R11, R12 |
 | D7 | La clave foránea usa `ON DELETE CASCADE`. | El fixture `cliente` borra los tickets; el historial se va con ellos. | Cambiar `conftest.py`. | — |
+| D8 | `identificador_valido` (MDA-1) acepta solo dígitos ASCII, y un entero que no entra en la columna responde `identificador_inexistente`. | Sin esto, las rutas nuevas y `GET /tickets/{id}` responden 500. | Dejar esos casos fuera del spec. | R11, R12 |
 
 Orden de rechazo al escalar: token, rol, identificador, existencia, cuerpo, nivel.
 
 ## Riesgos
 
 - La tabla es nueva y `create_all` la crea sola: no hace falta recrear la base.
-- `identificador_valido` (MDA-1) usa `isdigit()`, que acepta caracteres como `²` y después `int()` falla. Las rutas nuevas heredan ese caso, que hoy daría 500 en lugar de `identificador_invalido`.
+- D8 cambia código de MDA-1: `GET /tickets/{id}` también deja de responder 500 en esos casos. Se avisa en el PR.

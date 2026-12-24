@@ -47,3 +47,16 @@ def test_r5_consulta_un_ticket_existente(cliente):
 
     assert consulta.status_code == 200
     assert consulta.json() == ticket
+
+
+def test_r6_un_entero_mas_grande_que_la_columna_no_existe(cliente):
+    for ticket_id in ("2147483648", "9" * 5000):
+        respuesta = cliente.get(f"/tickets/{ticket_id}", headers=encabezado(cliente))
+        assert respuesta.status_code == 404
+        assert respuesta.json() == {"detail": "identificador_inexistente"}
+
+
+def test_r26_un_digito_que_no_es_decimal_es_invalido(cliente):
+    respuesta = cliente.get("/tickets/%C2%B2", headers=encabezado(cliente))
+    assert respuesta.status_code == 422
+    assert respuesta.json() == {"detail": "identificador_invalido"}
