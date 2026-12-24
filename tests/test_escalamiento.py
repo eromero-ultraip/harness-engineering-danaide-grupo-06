@@ -143,3 +143,28 @@ def test_r12_identificador_inexistente(cliente):
     for respuesta in rutas(cliente, 999999, None):
         assert respuesta.status_code == 404
         assert respuesta.json() == {"detail": "identificador_inexistente"}
+
+
+CUERPOS = ({"content": b"{}"}, {"json": {"nivel": 3}}, {"content": b"texto suelto"})
+
+
+def test_r13_escalar_con_cuerpo_se_rechaza(cliente):
+    ticket = alta(cliente, "alta")
+    for cuerpo in CUERPOS:
+        respuesta = escalar(cliente, ticket["id"], **cuerpo)
+        assert respuesta.status_code == 422, cuerpo
+        assert respuesta.json() == {"detail": "campo_no_permitido"}
+    assert consultar(cliente, ticket["id"]) == ticket
+    assert historial(cliente, ticket["id"]).json() == []
+
+
+def test_r13_el_cuerpo_se_mira_antes_que_el_nivel(cliente):
+    respuesta = escalar(cliente, en_nivel_3(cliente), json={"nivel": 3})
+    assert respuesta.status_code == 422
+    assert respuesta.json() == {"detail": "campo_no_permitido"}
+
+
+def test_r13_el_cuerpo_se_mira_despues_de_la_existencia(cliente):
+    respuesta = escalar(cliente, 999999, content=b"{}")
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "identificador_inexistente"}

@@ -9,7 +9,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T3 Tope en nivel 3 | R5, R6 | T2 |
 | [x] T4 Token y rol | R9, R10 | T2 |
 | [x] T5 Identificador | R11, R12 | T2 |
-| [ ] T6 Cuerpo rechazado | R13 | T3 |
+| [x] T6 Cuerpo rechazado | R13 | T3 |
 
 T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan esas reglas (D6). Para verlos fallar, quitar la regla un momento y volver a ponerla.
 
@@ -41,7 +41,7 @@ T4 y T5 pueden pasar apenas se escriben, porque las rutas de T1 y T2 ya reusan e
 - Criterios: R11, R12. Decisiones: D6.
 - **Test.** `test_r11_identificador_invalido` (texto, decimal, cero, negativo) y `test_r12_identificador_inexistente`, para las dos rutas.
 
-## [ ] T6 — Cuerpo rechazado
+## [x] T6 — Cuerpo rechazado
 
 - Criterios: R13 (y R6). Decisiones: D5.
 - **Test.** `test_r13_escalar_con_cuerpo_se_rechaza` (`{}`, `{"nivel": 3}` y texto suelto; en nivel 3 gana `campo_no_permitido`; con identificador inexistente gana 404). El ticket y el historial no cambian.

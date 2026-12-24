@@ -2,7 +2,7 @@ import time
 from contextlib import asynccontextmanager
 
 import jwt
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
@@ -52,6 +52,10 @@ def exigir_agente(authorization: str | None = Header(default=None)):
     if datos.get("rol") != "agente":
         raise HTTPException(status_code=403, detail="rol_no_autorizado")
     return datos
+
+
+async def leer_cuerpo(request: Request) -> bytes:
+    return await request.body()
 
 
 def patron_literal(texto: str) -> str:
@@ -149,12 +153,18 @@ def consultar_ticket(id: str, _agente=Depends(exigir_agente)):
 
 
 @app.post("/tickets/{id}/escalamientos")
-def escalar_ticket(id: str, agente=Depends(exigir_agente)):
+def escalar_ticket(
+    id: str,
+    agente=Depends(exigir_agente),
+    cuerpo: bytes = Depends(leer_cuerpo),
+):
     numero = identificador_valido(id)
     with Session(engine) as sesion:
         ticket = sesion.get(Ticket, numero, with_for_update=True)
         if ticket is None:
             raise HTTPException(status_code=404, detail="identificador_inexistente")
+        if cuerpo:
+            raise HTTPException(status_code=422, detail="campo_no_permitido")
         if ticket.nivel >= NIVEL_MAXIMO:
             raise HTTPException(status_code=409, detail="nivel_maximo")
         ticket.nivel += 1
