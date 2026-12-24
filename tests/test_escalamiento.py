@@ -99,3 +99,34 @@ def test_r6_el_rechazo_no_cambia_ticket_ni_historial(cliente):
     escalar(cliente, ticket_id)
     assert consultar(cliente, ticket_id) == ticket
     assert historial(cliente, ticket_id).json() == entradas
+
+
+def rutas(cliente, ticket_id, headers):
+    return (
+        escalar(cliente, ticket_id, headers=headers),
+        historial(cliente, ticket_id, headers=headers),
+    )
+
+
+def test_r9_sin_token_valido_se_rechaza(cliente):
+    existe = alta(cliente, "alta")["id"]
+    for headers in ({}, {"Authorization": "Basic abc"}, {"Authorization": "Bearer x"}):
+        for ticket_id in (existe, 999999):
+            for respuesta in rutas(cliente, ticket_id, headers):
+                assert respuesta.status_code == 401
+                assert respuesta.json() == {"detail": "token_invalido"}
+    assert consultar(cliente, existe)["nivel"] == 1
+
+
+def test_r10_otro_rol_se_rechaza(cliente):
+    existe = alta(cliente, "alta")["id"]
+    token = cliente.post(
+        "/sesion",
+        json={"usuario": "operaciones", "contrasena": "operaciones-sintetico"},
+    ).json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    for ticket_id in (existe, 999999):
+        for respuesta in rutas(cliente, ticket_id, headers):
+            assert respuesta.status_code == 403
+            assert respuesta.json() == {"detail": "rol_no_autorizado"}
+    assert consultar(cliente, existe)["nivel"] == 1
