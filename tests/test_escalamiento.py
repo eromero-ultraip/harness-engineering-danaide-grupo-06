@@ -1,5 +1,12 @@
+import time
 from datetime import UTC, datetime
 
+import jwt
+from sqlalchemy.orm import Session
+
+from app.config import TOKEN_SECRETO
+from app.db import engine
+from app.modelos import Escalamiento
 from tests.test_alta import encabezado
 from tests.test_sla import FORMATO, alta
 
@@ -43,20 +50,41 @@ def historial(cliente, ticket_id, headers=None):
 
 def test_r4_escalar_registra_nivel_momento_y_agente(cliente, monkeypatch):
     ticket = alta(cliente, "alta")
-    momento = datetime(2026, 12, 19, 23, 30, 5, tzinfo=UTC)
-    monkeypatch.setattr("app.sla.ahora", lambda: momento)
-    escalar(cliente, ticket["id"])
+    con_fraccion = datetime(2026, 12, 19, 23, 30, 5, 900000, tzinfo=UTC)
+    monkeypatch.setattr(
+        "app.sla.datetime",
+        type("D", (), {"now": staticmethod(lambda tz: con_fraccion)}),
+    )
+    ahora = int(time.time())
+    token = jwt.encode(
+        {"sub": "otra-agente", "rol": "agente", "exp": ahora + 3600},
+        TOKEN_SECRETO,
+        algorithm="HS256",
+    )
+    escalar(cliente, ticket["id"], headers={"Authorization": f"Bearer {token}"})
     assert historial(cliente, ticket["id"]).json() == [
-        {"nivel": 2, "momento": "2026-12-19T23:30:05Z", "agente": "agente"}
+        {"nivel": 2, "momento": "2026-12-19T23:30:05Z", "agente": "otra-agente"}
     ]
+    with Session(engine) as sesion:
+        guardado = sesion.get(Escalamiento, (ticket["id"], 2))
+        assert guardado.momento.microsecond == 0
 
 
 def test_r7_el_historial_sale_ordenado_por_nivel(cliente):
     ticket = alta(cliente, "alta")
-    otro = alta(cliente, "alta")
-    escalar(cliente, ticket["id"])
-    escalar(cliente, otro["id"])
-    escalar(cliente, ticket["id"])
+    momento = datetime(2026, 12, 19, 23, 30, 5, tzinfo=UTC)
+    with Session(engine) as sesion:
+        for nivel in (3, 2):
+            sesion.add(
+                Escalamiento(
+                    ticket_id=ticket["id"],
+                    nivel=nivel,
+                    momento=momento,
+                    agente="agente",
+                )
+            )
+            sesion.flush()
+        sesion.commit()
     respuesta = historial(cliente, ticket["id"])
     assert respuesta.status_code == 200
     assert [entrada["nivel"] for entrada in respuesta.json()] == [2, 3]
@@ -185,3 +213,20 @@ def test_r12_identificador_mas_grande_que_la_columna(cliente):
         for respuesta in rutas(cliente, ticket_id, None):
             assert respuesta.status_code == 404, ticket_id[:20]
             assert respuesta.json() == {"detail": "identificador_inexistente"}
+
+
+def test_r13_token_rol_e_identificador_se_miran_antes_que_el_cuerpo(cliente):
+    existe = alta(cliente, "alta")["id"]
+    token = cliente.post(
+        "/sesion",
+        json={"usuario": "operaciones", "contrasena": "operaciones-sintetico"},
+    ).json()["token"]
+    casos = (
+        (existe, {}, 401, "token_invalido"),
+        (existe, {"Authorization": f"Bearer {token}"}, 403, "rol_no_autorizado"),
+        ("abc", None, 422, "identificador_invalido"),
+    )
+    for ticket_id, headers, codigo, detalle in casos:
+        respuesta = escalar(cliente, ticket_id, headers=headers, content=b"{}")
+        assert respuesta.status_code == codigo, detalle
+        assert respuesta.json() == {"detail": detalle}
