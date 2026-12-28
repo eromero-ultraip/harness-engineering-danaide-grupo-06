@@ -4,3 +4,9 @@ __pycache__
 .pytest_cache
 compose.override.yaml
 *.egg-info
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+test-results
+playwright-report

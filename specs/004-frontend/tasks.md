@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 
 | Tarea | Criterios | Depende de |
 | --- | --- | --- |
-| [ ] T1 Base del front y servicio en Docker | — | — |
+| [x] T1 Base del front y servicio en Docker | — | — |
 | [ ] T2 Ingreso | R1, R2, R3, R5 | T1 |
 | [ ] T3 Sin sesión y salida | R4, R6 | T2 |
 | [ ] T4 Listado | R7 | T3 |
@@ -13,7 +13,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [ ] T7 Detalle | R11, R12 | T3 |
 | [ ] T8 Escalar | R13, R14, R15 | T7 |
 
-## [ ] T1 — Base del front y servicio en Docker
+## [x] T1 — Base del front y servicio en Docker
 
 - Criterios: —.
 - **Test.** `lib/fechas.test.ts` y `lib/mensajes.test.ts` (Vitest): formato en UTC, y un texto para cada código que declara la API.
