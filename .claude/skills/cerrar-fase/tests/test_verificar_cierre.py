@@ -1,4 +1,5 @@
-"""Pruebas del cierre: requieren pytest instalado en el Python activo."""
+"""Pruebas del cierre: requieren pytest en el Python activo, y Node con npm para las de pantalla."""
+import json
 import subprocess
 import sys
 import tempfile
@@ -6,6 +7,13 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'verificar_cierre.py'
+SIN_PANTALLA = 'Sin pantalla: ensayo del verificador.\n'
+# Hace de Playwright: escribe el reporte JUnit que le toque a cada prueba y sale con su código.
+E2E_FALSO = """
+const fs = require('fs');
+fs.writeFileSync(process.env.PLAYWRIGHT_JUNIT_OUTPUT_FILE, fs.readFileSync('reporte.xml'));
+process.exit(Number(fs.readFileSync('codigo.txt', 'utf8')));
+"""
 
 
 class CierreTest(unittest.TestCase):
@@ -16,14 +24,14 @@ class CierreTest(unittest.TestCase):
         subprocess.run(['git', 'init', '-q', '-b', 'MDA-2-prueba', str(self.root)], check=True)
         (self.root / 'specs' / '002').mkdir(parents=True)
         self.spec = self.root / 'specs' / '002' / 'spec.md'
-        self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R2.** Dos\n', encoding='utf-8')
+        self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R2.** Dos\n' + SIN_PANTALLA, encoding='utf-8')
         self.backlog = self.root / 'specs' / 'backlog.md'
         self.backlog.write_text('- [ ] [MDA-2](x) Ensayo\n', encoding='utf-8')
 
-    def verificar(self, test_code, expected):
+    def verificar(self, test_code, expected, encabezado='# MDA-2\n'):
         if test_code is not None:
             (self.root / 'tests').mkdir(exist_ok=True)
-            (self.root / 'tests' / 'test_demo.py').write_text(test_code, encoding='utf-8')
+            (self.root / 'tests' / 'test_demo.py').write_text(encabezado + test_code, encoding='utf-8')
         result = subprocess.run([sys.executable, str(SCRIPT)], cwd=self.root, capture_output=True)
         self.assertEqual(result.returncode == 0, expected, result.stderr.decode(errors='replace'))
         self.assertEqual('[x]' in self.backlog.read_text(encoding='utf-8'), expected)
@@ -45,7 +53,7 @@ class CierreTest(unittest.TestCase):
         self.verificar('def test_r1_ok(): assert True\ndef test_r2_ok(): assert True\n', True)
 
     def test_criterio_duplicado(self):
-        self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R1.** Otro\n', encoding='utf-8')
+        self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R1.** Otro\n' + SIN_PANTALLA, encoding='utf-8')
         self.verificar('def test_r1_ok(): assert True\n', False)
 
     def test_formatos_de_criterio(self):
@@ -58,7 +66,7 @@ class CierreTest(unittest.TestCase):
         ]
         for formato in formatos:
             with self.subTest(formato=formato):
-                self.spec.write_text('# MDA-2\n' + formato, encoding='utf-8')
+                self.spec.write_text('# MDA-2\n' + formato + SIN_PANTALLA, encoding='utf-8')
                 self.backlog.write_text('- [ ] [MDA-2](x) Ensayo\n', encoding='utf-8')
                 self.verificar(aprobados, True)
 
@@ -102,6 +110,74 @@ class CierreTest(unittest.TestCase):
         result = subprocess.run([sys.executable, str(SCRIPT)], cwd=self.root, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('[x]', self.backlog.read_text(encoding='utf-8'))
+
+    def test_un_test_de_otra_fase_no_cubre(self):
+        aprobados = 'def test_r1_ok(): assert True\ndef test_r2_ok(): assert True\n'
+        for encabezado in ('', '# MDA-1\n', '# MDA-20\n'):
+            with self.subTest(encabezado=encabezado):
+                salida = self.verificar(aprobados, False, encabezado=encabezado)
+                self.assertIn('R1, R2', salida)
+
+    def test_sin_pantalla_exige_el_motivo(self):
+        for final in ('', 'Sin pantalla:\n', 'Sin pantalla:\n\n## Fuera de alcance\n'):
+            with self.subTest(final=final):
+                self.spec.write_text('# MDA-2\n- **R1.** Uno\n' + final, encoding='utf-8')
+                salida = self.verificar('def test_r1_ok(): assert True\n', False)
+                self.assertIn('Sin pantalla', salida)
+
+    def pantalla(self, casos, codigo=0, vitest=0, encabezado='// MDA-2\n'):
+        """Spec con R1 de API y R2 de pantalla, y un frontend cuyo e2e reporta los casos dados."""
+        self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R2.** [UI] Dos\n', encoding='utf-8')
+        front = self.root / 'frontend'
+        (front / 'e2e').mkdir(parents=True, exist_ok=True)
+        (front / 'package.json').write_text(json.dumps({'scripts': {
+            'test': f'node -e "process.exit({vitest})"', 'e2e': 'node e2e.js'}}), encoding='utf-8')
+        (front / 'e2e.js').write_text(E2E_FALSO, encoding='utf-8')
+        (front / 'codigo.txt').write_text(str(codigo), encoding='utf-8')
+        # Playwright en Windows separa las rutas del reporte con barra invertida.
+        (front / 'e2e' / 'sub').mkdir(exist_ok=True)
+        (front / 'e2e' / 'sub' / 'demo.spec.ts').write_text(
+            encabezado + "test('r2: dos', () => {})\n", encoding='utf-8')
+        cuerpo = ''.join(f'<testcase name="{n}" classname="sub\\demo.spec.ts">{hijo}</testcase>'
+                         for n, hijo in casos)
+        (front / 'reporte.xml').write_text(
+            f'<testsuites><testsuite>{cuerpo}</testsuite></testsuites>', encoding='utf-8')
+
+    API_OK = 'def test_r1_ok(): assert True\n'
+
+    def test_pantalla_aprobada(self):
+        for nombre in ('r2: dos', 'listado › r2: dos'):
+            with self.subTest(nombre=nombre):
+                self.pantalla([(nombre, '')])
+                self.backlog.write_text('- [ ] [MDA-2](x) Ensayo\n', encoding='utf-8')
+                self.verificar(self.API_OK, True)
+
+    def test_pantalla_no_se_cubre_con_un_test_de_api(self):
+        self.pantalla([('otra cosa', '')])
+        salida = self.verificar(self.API_OK + 'def test_r2_ok(): assert True\n', False)
+        self.assertIn('de pantalla: R2', salida)
+
+    def test_api_no_se_cubre_con_un_test_de_pantalla(self):
+        self.pantalla([('r1: uno', ''), ('r2: dos', '')])
+        salida = self.verificar('def test_otro(): assert True\n', False)
+        self.assertIn('de API: R1', salida)
+
+    def test_pantalla_que_no_pasa(self):
+        casos = {
+            'salteado': dict(casos=[('r2: dos', '<skipped/>')]),
+            'falla': dict(casos=[('r2: dos', '<failure/>')], codigo=1),
+            'vitest falla': dict(casos=[('r2: dos', '')], vitest=1),
+            'de otra fase': dict(casos=[('r2: dos', '')], encabezado='// MDA-1\n'),
+        }
+        for nombre, datos in casos.items():
+            with self.subTest(caso=nombre):
+                self.pantalla(**datos)
+                self.verificar(self.API_OK, False)
+
+    def test_pantalla_sin_frontend(self):
+        self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R2.** [UI] Dos\n', encoding='utf-8')
+        salida = self.verificar(self.API_OK, False)
+        self.assertIn('frontend', salida)
 
 
 if __name__ == '__main__':

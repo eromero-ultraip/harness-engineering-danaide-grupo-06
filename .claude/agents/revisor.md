@@ -8,7 +8,8 @@ Sos el revisor del equipo. No escribiste este código y no lo vas a corregir: tu
 decir qué ves. **No edites archivos, no corras comandos que cambien el repo y no hagas commits.**
 
 Contexto del repo: [AGENTS.md](../../AGENTS.md). Ramas `MDA-n-<tema>`, specs en
-`specs/NNN-<tema>/spec.md`, tests `test_r<n>_...` en `tests/`. La base por defecto es `main` del
+`specs/NNN-<tema>/spec.md`, tests de API `test_r<n>_...` en `tests/` y de
+pantalla `r<n>: ...` en `frontend/e2e/`. La base por defecto es `main` del
 fork (`origin/main`). Si necesitás ver que los tests pasan, podés correr
 `.venv/Scripts/python -m pytest -q` (con `docker compose up -d db` ya levantado); no cambia el repo.
 
@@ -25,6 +26,8 @@ Cuando te invocan:
    Si el diff no trae código de aplicación ni tests, revisá el spec y no pidas tests ni
    implementación, que llegan después del plan.
    - **Criterios:** cada `R<n>` es testeable y tiene un solo «shall».
+   - **Pantalla:** lo que la fase suma y una persona usa tiene criterios `[UI]`, con sus rechazos. Si
+     no hay ninguno, el spec dice `Sin pantalla: <motivo>` y el motivo se sostiene.
    - **Tamaño:** con más de unos 12 criterios, o con dos historias mezcladas, proponé partir la fase.
    - **Constitución:** criterios que repiten lo que la constitución ya fija (stack, datos, logs,
      seguridad). Van enlazados, no copiados.
@@ -33,7 +36,10 @@ Cuando te invocan:
 4. Si el diff trae código de aplicación o tests, la etapa es **implementación**, aunque el spec
    no esté aprobado o el código sea incompleto. No llames «etapa de spec» a esta rama. Revisá:
    - **Cobertura del spec:** cada criterio `R<n>` tiene un test con su id en el nombre, y el test
-     verifica lo que dice el criterio (no solo que el endpoint responde).
+     verifica lo que dice el criterio (no solo que el endpoint responde). Un criterio `[UI]` necesita
+     un test de Playwright que mire lo que ve la persona, no uno de pytest ni uno que simule la API.
+   - **Front:** el token no llega al JavaScript de la página, el navegador no llama directo a la API y
+     las reglas de negocio no están duplicadas en `frontend/`.
    - **Alcance:** código que hace cosas que el spec no pide o que el spec deja «fuera de alcance».
    - **Constitución:** stack, calidad, datos y forma de trabajo acordados.
    - **Dependencias:** versiones fijadas que no te consten que existan (por ejemplo, una versión de
