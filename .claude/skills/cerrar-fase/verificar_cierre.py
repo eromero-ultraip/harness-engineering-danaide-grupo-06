@@ -11,7 +11,7 @@ Un spec sin criterios [UI] tiene que decir por qué en una línea «Sin pantalla
 
 En este repo corre con el Python del venv (.venv) contra Postgres del compose
 (docker compose up -d db). Si existe frontend/, corre además Vitest (npm test) y Playwright
-(npm run e2e), que necesita la app completa levantada (docker compose up -d --build). Si pytest no corre o falla, el verificador
+(npm run e2e), después de reconstruir y levantar la app con Docker Compose. Si pytest no corre o falla, el verificador
 igual lista qué criterios tienen un test con su nombre y cuáles no, y no marca nada.
 
 Se puede volver a correr con la casilla ya marcada: si todo sigue aprobado, sale bien sin tocar
@@ -36,11 +36,14 @@ REPORTE_EN_CONTENEDOR = None  # ruta del reporte vista desde el comando, si no c
 
 CARPETA_FRONT = 'frontend'
 CARPETA_E2E = 'e2e'  # dentro de frontend/; es el testDir de Playwright
+# Reconstruye y levanta la app antes de Playwright.
+LEVANTAR = ['docker', 'compose', 'up', '-d', '--build', '--wait']
 
 # Un criterio es una línea que empieza con R<n> seguido de punto, dos puntos, guion o negrita:
 # «- **R1.** …», «- R1. …», «**R1. Creación:** …», «- **R1 — H4:** …», «R1. …».
 CRITERIO = re.compile(r'^\s*(?:[-*]\s+)?(?:\*\*)?R(\d+)(?:\*\*|\s*[.:)–—-])', re.M | re.I)
-CRITERIO_UI = re.compile(r'^\s*(?:[-*]\s+)?(?:\*\*)?R(\d+)[ \t.:)*–—-]*\[UI\]', re.M | re.I)
+CRITERIO_UI = re.compile(r'^\s*(?:[-*]\s+)?(?:\*\*)?R(\d+)\b.*\[UI\]', re.M | re.I)
+CLAVE = re.compile(r'(?<![\w-])MDA-\d+(?!\d)', re.I)
 SIN_PANTALLA = re.compile(r'^\s*(?:[-*]\s+)?(?:\*\*)?Sin pantalla(?:\*\*)?[.:][ \t*]*\w', re.M | re.I)
 TEST_POR_NOMBRE = re.compile(r'^\s*(?:async\s+)?def\s+test_r(\d+)(?:_|\()', re.M | re.I)
 
@@ -55,8 +58,10 @@ def lista(numeros):
 
 
 def nombra_fase(path, key_re):
+    """La fase de un archivo es la primera que nombra en sus cinco primeras líneas."""
     lines = path.read_text(encoding='utf-8', errors='ignore').splitlines()[:5]
-    return any(key_re.search(line) for line in lines)
+    primera = CLAVE.search('\n'.join(lines))
+    return bool(primera and key_re.fullmatch(primera.group()))
 
 
 def archivos_de_fase(carpeta, patron, key_re):
@@ -72,11 +77,12 @@ def tests_por_nombre(archivos):
     return encontrados
 
 
-def aprobados(report):
-    """Pares (classname, nombre) de los tests del reporte JUnit que corrieron y pasaron."""
+def resultados(report):
+    """(classname, nombre, pasó) de cada test del reporte JUnit. test.fail() no cuenta como pasar."""
     for case in ET.parse(report).iter('testcase'):
-        if not any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped')):
-            yield case.get('classname', ''), case.get('name', '')
+        paso = not any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped'))
+        esperado_que_falle = any(p.get('name') == 'fail' for p in case.iter('property'))
+        yield case.get('classname', ''), case.get('name', ''), paso and not esperado_que_falle
 
 
 def controlar_api(root, key_re, expected):
@@ -99,15 +105,15 @@ def controlar_api(root, key_re, expected):
         if result.returncode != 0 or not report.is_file():
             return (f'los tests fallaron o no produjeron reporte (código {result.returncode}). '
                     f'Sin correr: {detalle}')
-        passed = set()
+        passed, sin_pasar = set(), set()
         try:
-            for clase, nombre in aprobados(report):
+            for clase, nombre, paso in resultados(report):
                 match = re.match(r'test_r(\d+)(?:_|\[|$)', nombre, re.I)
                 if match and any(clase == m or clase.startswith(m + '.') for m in modulos):
-                    passed.add(int(match.group(1)))
+                    (passed if paso else sin_pasar).add(int(match.group(1)))
         except (ET.ParseError, OSError) as exc:
             return f'reporte de pytest inválido: {exc}'
-    missing = expected - passed
+    missing = expected - (passed - sin_pasar)
     if missing:
         return f'sin test aprobado, de API: {lista(missing)}'
     return None
@@ -125,6 +131,14 @@ def controlar_front(root, key_re, expected):
         return 'no se encontró npm para correr los tests del front'
     e2e = front / CARPETA_E2E
     archivos = {path.relative_to(e2e).as_posix() for path in archivos_de_fase(e2e, '*.spec.ts', key_re)}
+    if (root / 'compose.yaml').is_file():
+        # Playwright prueba lo que está levantado: que sea el código de la rama y no una imagen vieja.
+        try:
+            levantar = subprocess.run(LEVANTAR, cwd=root, check=False).returncode
+        except OSError as exc:
+            return f'no se pudo levantar la app con Docker ({exc})'
+        if levantar != 0:
+            return 'la app no levantó con Docker Compose'
     if subprocess.run([npm, 'test'], cwd=front, check=False).returncode != 0:
         return 'los tests de componentes (Vitest) fallaron'
     with tempfile.TemporaryDirectory(prefix='cierre-fase-') as tmp:
@@ -135,16 +149,16 @@ def controlar_front(root, key_re, expected):
         if result.returncode != 0 or not report.is_file():
             return ('los tests de pantalla (Playwright) fallaron o no produjeron reporte '
                     f'(código {result.returncode})')
-        passed = set()
+        passed, sin_pasar = set(), set()
         try:
-            for clase, nombre in aprobados(report):
+            for clase, nombre, paso in resultados(report):
                 # El nombre trae los describe adelante («grupo › r7: ...»).
                 match = re.match(r'r(\d+)\b', nombre.split(' › ')[-1], re.I)
                 if match and clase.replace('\\', '/') in archivos:
-                    passed.add(int(match.group(1)))
+                    (passed if paso else sin_pasar).add(int(match.group(1)))
         except (ET.ParseError, OSError) as exc:
             return f'reporte de Playwright inválido: {exc}'
-    missing = expected - passed
+    missing = expected - (passed - sin_pasar)
     if missing:
         return f'sin test aprobado, de pantalla: {lista(missing)}'
     return None

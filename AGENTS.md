@@ -46,7 +46,7 @@ leela antes de proponer cambios.
 - Test de API: `test_r<n>_<qué verifica>` en `tests/`. Test de pantalla: `test('r<n>: <qué verifica>')`
   en `frontend/e2e/`. El `<n>` es el del criterio que cubre.
 - Los tests de una fase van en archivos propios que nombran la fase en sus primeras cinco líneas
-  (`# MDA-6` o `// MDA-6`): los `R<n>` se repiten entre fases y el cierre solo cuenta esos archivos.
+  (`# MDA-6` o `// MDA-6`; vale la primera que aparece): los `R<n>` se repiten entre fases y el cierre solo cuenta esos archivos.
 - Antes del PR: correr el subagente `revisor` y después `/cerrar-fase`.
 - El PR va al `main` **del fork** (`eromero-ultraip/harness-engineering-danaide-grupo-06`),
   no al repo de la cursada. Lo revisa y mergea otra persona del grupo; el agente no mergea.

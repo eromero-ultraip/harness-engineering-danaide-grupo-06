@@ -166,6 +166,11 @@ class CierreTest(unittest.TestCase):
         casos = {
             'salteado': dict(casos=[('r2: dos', '<skipped/>')]),
             'falla': dict(casos=[('r2: dos', '<failure/>')], codigo=1),
+            'uno salteado de dos': dict(casos=[('r2: dos', ''), ('r2: otro', '<skipped/>')]),
+            'marcado con test.fail': dict(casos=[
+                ('r2: dos', '<properties><property name="fail" value=""/></properties>')]),
+            'nombra otra fase primero': dict(casos=[('r2: dos', '')],
+                                             encabezado='// MDA-1, amplía MDA-2\n'),
             'vitest falla': dict(casos=[('r2: dos', '')], vitest=1),
             'de otra fase': dict(casos=[('r2: dos', '')], encabezado='// MDA-1\n'),
         }
@@ -173,6 +178,14 @@ class CierreTest(unittest.TestCase):
             with self.subTest(caso=nombre):
                 self.pantalla(**datos)
                 self.verificar(self.API_OK, False)
+
+    def test_la_marca_de_pantalla_vale_en_toda_la_linea(self):
+        for criterio in ('- **R2. Consulta:** [UI] Dos', '- **R2 — H4:** [UI] Dos', 'R2. [ui] Dos'):
+            with self.subTest(criterio=criterio):
+                self.pantalla([('otra cosa', '')])
+                self.spec.write_text(f'# MDA-2\n- **R1.** Uno\n{criterio}\n', encoding='utf-8')
+                salida = self.verificar(self.API_OK + 'def test_r2_ok(): assert True\n', False)
+                self.assertIn('de pantalla: R2', salida)
 
     def test_pantalla_sin_frontend(self):
         self.spec.write_text('# MDA-2\n- **R1.** Uno\n- **R2.** [UI] Dos\n', encoding='utf-8')
