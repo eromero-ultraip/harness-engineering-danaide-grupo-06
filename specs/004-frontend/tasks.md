@@ -5,8 +5,8 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | Tarea | Criterios | Depende de |
 | --- | --- | --- |
 | [x] T1 Base del front y servicio en Docker | — | — |
-| [ ] T2 Ingreso | R1, R2, R3, R5 | T1 |
-| [ ] T3 Sin sesión y salida | R4, R6 | T2 |
+| [x] T2 Ingreso | R1, R2, R3, R5 | T1 |
+| [x] T3 Sin sesión y salida | R4, R6 | T2 |
 | [ ] T4 Listado | R7 | T3 |
 | [ ] T5 Filtros | R8 | T4 |
 | [ ] T6 Alta | R9, R10 | T3 |
@@ -19,13 +19,13 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - **Test.** `lib/fechas.test.ts` y `lib/mensajes.test.ts` (Vitest): formato en UTC, y un texto para cada código que declara la API.
 - **Código.** Proyecto Next, `lib/`, `Dockerfile`, servicio `web` y healthchecks.
 
-## [ ] T2 — Ingreso
+## [x] T2 — Ingreso
 
 - Criterios: R1, R2, R3, R5.
 - **Test.** `e2e/sesion.spec.ts`: ingreso correcto, credenciales inválidas, rol `operaciones` y token fuera del alcance de la página.
 - **Código.** `/ingreso`, acción `ingresar`, `lib/sesion.ts`.
 
-## [ ] T3 — Sin sesión y salida
+## [x] T3 — Sin sesión y salida
 
 - Criterios: R4, R6.
 - **Test.** `e2e/sesion.spec.ts`: sin cookie, con token inválido y con token vencido en cada ruta; salir y volver a entrar por la URL.
