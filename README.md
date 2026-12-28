@@ -71,6 +71,16 @@ npm --prefix frontend test
 npm --prefix frontend run e2e
 ```
 
+### Usuarios para entrar
+
+Para entrar al front (http://localhost:3000) usá el usuario `agente`. Son usuarios sintéticos que la
+API carga al arrancar; también sirven para pedir el token en Swagger con `POST /sesion`.
+
+| Usuario | Contraseña | Qué pasa al ingresar |
+| --- | --- | --- |
+| `agente` | `agente-sintetico` | Entra y puede ver, crear y escalar tickets |
+| `operaciones` | `operaciones-sintetico` | Ve el aviso de que su rol no tiene acceso, hasta que MDA-7 le sume su pantalla |
+
 ## Cómo trabajamos
 
 - `constitution.md`: los acuerdos del proyecto. Cambian poco y con acuerdo del equipo.
