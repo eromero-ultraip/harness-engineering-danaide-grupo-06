@@ -7,8 +7,8 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T1 Base del front y servicio en Docker | — | — |
 | [x] T2 Ingreso | R1, R2, R3, R5 | T1 |
 | [x] T3 Sin sesión y salida | R4, R6 | T2 |
-| [ ] T4 Listado | R7 | T3 |
-| [ ] T5 Filtros | R8 | T4 |
+| [x] T4 Listado | R7 | T3 |
+| [x] T5 Filtros | R8 | T4 |
 | [ ] T6 Alta | R9, R10 | T3 |
 | [ ] T7 Detalle | R11, R12 | T3 |
 | [ ] T8 Escalar | R13, R14, R15 | T7 |
@@ -31,13 +31,13 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - **Test.** `e2e/sesion.spec.ts`: sin cookie, con token inválido y con token vencido en cada ruta; salir y volver a entrar por la URL.
 - **Código.** Comprobación de acceso en las páginas y acción `salir`.
 
-## [ ] T4 — Listado
+## [x] T4 — Listado
 
 - Criterios: R7.
 - **Test.** `e2e/listado.spec.ts`: datos y vencimientos de cada ticket, en orden.
 - **Código.** `/tickets`.
 
-## [ ] T5 — Filtros
+## [x] T5 — Filtros
 
 - Criterios: R8.
 - **Test.** `e2e/listado.spec.ts`: cada filtro, todos juntos, sin coincidencias y filtro en blanco.
