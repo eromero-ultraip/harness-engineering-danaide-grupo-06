@@ -50,3 +50,19 @@ test("r10: pide la prioridad si no se eligió", async ({ page }) => {
   await page.getByRole("button", { name: "Crear ticket" }).click();
   await expect(page.locator("form").getByRole("alert")).toHaveText("Elegí la prioridad.");
 });
+
+test("un error de la API al crear conserva lo escrito", async ({ page }) => {
+  await ingresarComoAgente(page);
+  await page.goto("/tickets/nuevo");
+  // PostgreSQL no guarda el carácter nulo: es la forma de provocar un 500 sin apagar la API.
+  await page.getByLabel("Título").fill("Corte\0");
+  await page.getByLabel("Cliente").fill("Cliente Norte");
+  await page.getByLabel("Descripción").fill("Sin enlace");
+  await page.getByLabel("Prioridad").selectOption("media");
+  await page.getByLabel("Categoría").selectOption("acceso");
+  await page.getByRole("button", { name: "Crear ticket" }).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText(
+    "No se pudo completar la operación. Probá de nuevo en un momento.",
+  );
+  await expect(page.getByLabel("Descripción")).toHaveValue("Sin enlace");
+});

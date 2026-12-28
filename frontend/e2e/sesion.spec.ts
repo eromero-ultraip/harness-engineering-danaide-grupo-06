@@ -1,6 +1,6 @@
 // MDA-9
 import { expect, test } from "@playwright/test";
-import { ingresar, ingresarComoAgente, tokenVencido } from "./ayuda";
+import { ingresar, ingresarComoAgente, firmarToken } from "./ayuda";
 
 test("r1: un agente ingresa y ve el listado", async ({ page }) => {
   await ingresar(page);
@@ -59,8 +59,14 @@ const RUTAS = ["/tickets", "/tickets/nuevo", "/tickets/1"];
 const SESIONES: [string, () => string | null][] = [
   ["sin sesión", () => null],
   ["con un token inválido", () => "no-es-un-token"],
-  ["con un token vencido", tokenVencido],
+  ["con un token vencido", () => firmarToken(-3600)],
 ];
+test("r4: el token de prueba solo se rechaza por estar vencido", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "sesion", value: firmarToken(3600), url: baseURL! }]);
+  await page.goto("/tickets");
+  await expect(page).toHaveURL(/\/tickets$/);
+});
+
 for (const [caso, token] of SESIONES) {
   test(`r4: ${caso} lleva al ingreso`, async ({ page, context, baseURL }) => {
     const valor = token();

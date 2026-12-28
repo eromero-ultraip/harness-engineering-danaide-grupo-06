@@ -26,6 +26,7 @@ services:
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/openapi.json')"]
       interval: 5s
+      start_period: 60s
 
   web:
     build: ./frontend
@@ -36,6 +37,7 @@ services:
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3000/ingreso').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 5s
+      start_period: 60s
     depends_on:
       api:
         condition: service_healthy

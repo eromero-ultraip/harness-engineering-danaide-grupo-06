@@ -35,10 +35,11 @@ test("r11: muestra el historial con nivel, momento y agente", async ({ page, req
   await page.goto(`/tickets/${ticket.id}`);
 
   await expect(historial(page)).toHaveCount(2);
+  const momentos = await datos.momentos(ticket.id);
   for (const [i, nivel] of ["2", "3"].entries()) {
     await expect(historial(page).nth(i).getByRole("cell")).toHaveText([
       nivel,
-      /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2} UTC$/,
+      fecha(momentos[i]),
       "agente",
     ]);
   }

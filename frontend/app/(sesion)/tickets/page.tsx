@@ -23,7 +23,8 @@ export default async function Listado({ searchParams }: Props) {
   return (
     <>
       <h1>Tickets</h1>
-      <form className="filtros" action="/tickets">
+      {/* La clave rearma los campos cuando cambian los filtros de la URL. */}
+      <form key={JSON.stringify(filtros)} className="filtros" action="/tickets">
         <Selector
           etiqueta="Prioridad"
           nombre="prioridad"

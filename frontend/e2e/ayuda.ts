@@ -40,6 +40,10 @@ export async function api(request: APIRequestContext) {
       expect(respuesta.status()).toBe(201);
       return respuesta.json();
     },
+    async momentos(id: number): Promise<string[]> {
+      const respuesta = await request.get(`${API}/tickets/${id}/escalamientos`, { headers });
+      return (await respuesta.json()).map((entrada: { momento: string }) => entrada.momento);
+    },
     async escalar(id: number) {
       const respuesta = await request.post(`${API}/tickets/${id}/escalamientos`, { headers });
       expect(respuesta.status()).toBe(200);
@@ -54,14 +58,15 @@ export const fecha = (texto: string) => {
   return `${d}/${m}/${a} ${hora} UTC`;
 };
 
-export function tokenVencido(): string {
+/** Token de agente firmado como lo hace la API, que vence dentro de esos segundos. */
+export function firmarToken(segundos: number): string {
   const parte = (dato: object) => Buffer.from(JSON.stringify(dato)).toString("base64url");
   const ahora = Math.floor(Date.now() / 1000);
   const cuerpo = `${parte({ alg: "HS256", typ: "JWT" })}.${parte({
     sub: "agente",
     rol: "agente",
     iat: ahora - 7200,
-    exp: ahora - 3600,
+    exp: ahora + segundos,
   })}`;
   return `${cuerpo}.${createHmac("sha256", SECRETO).update(cuerpo).digest("base64url")}`;
 }

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { escalar } from "@/app/acciones";
 import { Formulario } from "@/componentes/Formulario";
-import { conSesion } from "@/lib/api";
+import { conSesion, type Rechazo } from "@/lib/api";
 import { fechaUtc } from "@/lib/fechas";
 import { NIVEL_MAXIMO, type Escalamiento, type Ticket } from "@/lib/tickets";
 
@@ -12,6 +12,10 @@ export default async function Detalle({ params }: { params: Promise<{ id: string
     conSesion<Escalamiento[]>(`${ruta}/escalamientos`),
   ]);
   if (!consulta.ok || !historial.ok) {
+    const { estado } = consulta.ok ? (historial as Rechazo) : consulta;
+    if (estado >= 500) {
+      throw new Error("La API no pudo devolver el ticket");
+    }
     notFound();
   }
   const ticket = consulta.datos;

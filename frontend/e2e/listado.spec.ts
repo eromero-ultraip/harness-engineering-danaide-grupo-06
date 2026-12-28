@@ -90,3 +90,15 @@ test("r8: muestra el rechazo de la API a un filtro en blanco", async ({ page }) 
     "El filtro de cliente o de título está en blanco.",
   );
 });
+
+test("r8: volver a Tickets limpia los filtros elegidos", async ({ page }) => {
+  await ingresarComoAgente(page);
+  await page.getByLabel("Prioridad").selectOption("alta");
+  await page.getByLabel("Cliente").fill("Cliente");
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page).toHaveURL(/prioridad=alta/);
+  await page.getByRole("link", { name: "Tickets", exact: true }).click();
+  await expect(page).toHaveURL(/\/tickets$/);
+  await expect(page.getByLabel("Prioridad")).toHaveValue("");
+  await expect(page.getByLabel("Cliente")).toHaveValue("");
+});

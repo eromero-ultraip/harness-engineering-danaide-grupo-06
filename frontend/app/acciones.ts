@@ -20,7 +20,7 @@ export async function ingresar(_previo: Estado, datos: FormData): Promise<Estado
   const { token } = sesion.datos;
   const rechazo = await rechazoDeAcceso(token);
   if (rechazo) {
-    return { error: mensaje(rechazo) };
+    return { error: mensaje(rechazo.codigo) };
   }
   await guardarToken(token);
   redirect("/tickets");
