@@ -6,7 +6,7 @@ Fases en orden de implementación. Una por historia. Se revisa entre fase y fase
 - [x] **[MDA-4](../README.md#historias-cargadas-en-jira)** SLA por prioridad: calcular al crear los vencimientos de primera respuesta y de resolución. → [spec](002-sla/spec.md)
   - Partida: detener el reloj al responder o al cerrar quedó en una historia aparte, en las diferidas.
 - [x] **[MDA-5](../README.md#historias-cargadas-en-jira)** Escalar de nivel (1, 2 y 3). → [spec](003-escalamiento/spec.md)
-- [ ] **[MDA-9](../README.md#historias-cargadas-en-jira)** Front end de lo que ya hace la API: sesión, alta, consulta, listado, vencimientos y escalamiento. → [spec](004-frontend/spec.md)
+- [x] **[MDA-9](../README.md#historias-cargadas-en-jira)** Front end de lo que ya hace la API: sesión, alta, consulta, listado, vencimientos y escalamiento. → [spec](004-frontend/spec.md)
   - Va antes de la fase de SLA vencido, para que esa ya nazca con su pantalla.
 - [ ] **[MDA-6](../README.md#historias-cargadas-en-jira)** SLA vencido: marcar el ticket y escalarlo. Spec todavía no escrito.
   - Necesita las dos fases anteriores y la primera.
