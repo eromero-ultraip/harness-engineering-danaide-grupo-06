@@ -55,7 +55,7 @@ test("r5: el token no queda al alcance del JavaScript de la página", async ({ p
   expect((await Promise.all(cuerpos)).join("\n")).not.toContain(token);
 });
 
-const RUTAS = ["/tickets"];
+const RUTAS = ["/tickets", "/tickets/nuevo", "/tickets/1"];
 const SESIONES: [string, () => string | null][] = [
   ["sin sesión", () => null],
   ["con un token inválido", () => "no-es-un-token"],

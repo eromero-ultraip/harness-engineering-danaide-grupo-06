@@ -5,7 +5,8 @@ import type { Estado } from "@/app/acciones";
 
 type Props = {
   accion: (previo: Estado, datos: FormData) => Promise<Estado>;
-  boton: string;
+  /** Sin texto no hay botón, pero el último rechazo se sigue viendo. */
+  boton?: string;
   children?: ReactNode;
 };
 
@@ -28,7 +29,7 @@ export function Formulario({ accion, boton, children }: Props) {
           {estado.error}
         </p>
       )}
-      <button disabled={enviando}>{boton}</button>
+      {boton && <button disabled={enviando}>{boton}</button>}
     </form>
   );
 }

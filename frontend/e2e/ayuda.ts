@@ -65,3 +65,12 @@ export function tokenVencido(): string {
   })}`;
   return `${cuerpo}.${createHmac("sha256", SECRETO).update(cuerpo).digest("base64url")}`;
 }
+
+/** El valor que el detalle muestra al lado de una etiqueta. */
+export const dato = (page: Page, etiqueta: string) =>
+  page
+    .locator("dl > div")
+    .filter({ has: page.getByRole("term").getByText(etiqueta, { exact: true }) })
+    .getByRole("definition");
+
+export const historial = (page: Page) => page.locator("tbody").getByRole("row");

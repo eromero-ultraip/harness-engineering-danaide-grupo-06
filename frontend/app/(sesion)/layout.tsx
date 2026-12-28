@@ -9,6 +9,7 @@ export default function LayoutSesion({ children }: { children: ReactNode }) {
         <nav>
           <strong>Mesa de Ayuda</strong>
           <Link href="/tickets">Tickets</Link>
+          <Link href="/tickets/nuevo">Nuevo ticket</Link>
           <form action={salir}>
             <button className="secundario">Salir</button>
           </form>

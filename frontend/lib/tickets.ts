@@ -1,5 +1,6 @@
 export const PRIORIDADES = ["baja", "media", "alta", "urgente"];
 export const CATEGORIAS = ["acceso", "hardware", "software", "conectividad"];
+export const NIVEL_MAXIMO = 3;
 
 export type Ticket = {
   id: number;
