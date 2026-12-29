@@ -12,6 +12,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T6 Alta | R9, R10 | T3 |
 | [x] T7 Detalle | R11, R12 | T3 |
 | [x] T8 Escalar | R13, R14, R15 | T7 |
+| [x] T9 Tests del front en Docker | — | T1, T8 |
 
 ## [x] T1 — Base del front y servicio en Docker
 
@@ -60,3 +61,9 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - Criterios: R13, R14, R15.
 - **Test.** `e2e/escalamiento.spec.ts`: sube sin recargar, tope en nivel 3 y ticket escalado por otro.
 - **Código.** Acción `escalar`.
+
+## [x] T9 — Tests del front en Docker
+
+- Criterios: —.
+- **Test.** `docker compose run --rm vitest` y `docker compose run --rm e2e` corren todos los tests del front sin Node en la máquina. `docker compose up` no arranca esos servicios.
+- **Código.** Servicios `vitest` y `e2e`, con el perfil `tests`, en `compose.yaml` de la raíz.
