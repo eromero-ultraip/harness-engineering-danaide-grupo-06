@@ -1,7 +1,12 @@
+import logging
+
 from fastapi import Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
+from sqlalchemy.exc import DBAPIError
+
+registro = logging.getLogger("uvicorn.error")
 
 OBLIGATORIOS = {
     "usuario": "usuario_obligatorio",
@@ -51,3 +56,10 @@ async def validacion(request: Request, exc: RequestValidationError) -> JSONRespo
         if campo in faltantes:
             return error(422, codigo)
     return await request_validation_exception_handler(request, exc)
+
+
+async def error_de_base(request: Request, exc: DBAPIError) -> PlainTextResponse:
+    """El mismo 500 que da una excepción sin manejar, pero sin que el servidor corte la conexión."""
+    # exc.orig: sin la consulta ni sus parámetros, que traen los datos del ticket.
+    registro.error("Error de la base de datos en %s %s: %r", request.method, request.url.path, exc.orig)
+    return PlainTextResponse("Internal Server Error", status_code=500)

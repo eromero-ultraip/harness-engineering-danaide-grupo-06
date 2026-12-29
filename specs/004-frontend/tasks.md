@@ -13,6 +13,7 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 | [x] T7 Detalle | R11, R12 | T3 |
 | [x] T8 Escalar | R13, R14, R15 | T7 |
 | [x] T9 Tests del front en Docker | — | T1, T8 |
+| [x] T10 Un error de la base de datos no corta la conexión | — | T6 |
 
 ## [x] T1 — Base del front y servicio en Docker
 
@@ -67,3 +68,9 @@ Plan: [plan.md](plan.md). Spec: [spec.md](spec.md). Cada tarea: test, verlo fall
 - Criterios: —.
 - **Test.** `docker compose run --rm vitest` y `docker compose run --rm e2e` corren todos los tests del front sin Node en la máquina. `docker compose up` no arranca esos servicios.
 - **Código.** Servicios `vitest` y `e2e`, con el perfil `tests`, en `compose.yaml` de la raíz.
+
+## [x] T10 — Un error de la base de datos no corta la conexión
+
+- Criterios: —. Es un arreglo en la API que destapó T9; los códigos y las respuestas no cambian.
+- **Test.** `tests/test_error_base.py`: ante un error de la base de datos, la API responde el mismo 500 sin que la excepción llegue al servidor. Antes, el servidor cortaba la conexión y fallaba el pedido siguiente del front.
+- **Código.** `error_de_base` en `app/errores.py`, registrado en `app/main.py`.

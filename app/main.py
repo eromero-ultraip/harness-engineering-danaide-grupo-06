@@ -7,11 +7,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.config import TOKEN_HORAS, TOKEN_SECRETO
 from app.db import engine
-from app.errores import CATEGORIAS, PRIORIDADES, codigo_alta, validacion
+from app.errores import CATEGORIAS, PRIORIDADES, codigo_alta, error_de_base, validacion
 from app.modelos import Base, Escalamiento, Ticket, Usuario
 from app import sla
 from app.semilla import cargar, hasher
@@ -30,6 +31,7 @@ async def lifespan(_aplicacion: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.add_exception_handler(RequestValidationError, validacion)
+app.add_exception_handler(DBAPIError, error_de_base)
 
 
 class Credenciales(BaseModel):
