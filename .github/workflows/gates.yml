@@ -50,6 +50,14 @@ jobs:
       - run: python3 .github/gates/test_gates.py
       - run: python3 .github/gates/trazabilidad.py
 
+  frenos:
+    name: Los frenos del agente funcionan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .claude/hooks/tests/test_frenos.py
+
   eval-spec:
     name: Calidad de los specs
     runs-on: ubuntu-latest
