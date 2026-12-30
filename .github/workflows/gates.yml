@@ -39,7 +39,7 @@ jobs:
         run: docker compose logs --tail 100
 
   trazabilidad:
-    name: Cada criterio tiene su test
+    name: Cada criterio tiene un test con su número
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
