@@ -35,8 +35,8 @@ class GatesTest(unittest.TestCase):
         archivo.parent.mkdir(parents=True, exist_ok=True)
         archivo.write_text(texto, encoding='utf-8')
 
-    def correr(self, gate, codigo):
-        r = subprocess.run([sys.executable, str(GATES / gate)], cwd=self.root,
+    def correr(self, gate, codigo, *argumentos):
+        r = subprocess.run([sys.executable, str(GATES / gate), *argumentos], cwd=self.root,
                            capture_output=True, encoding='utf-8')
         self.assertEqual(r.returncode, codigo, r.stdout + r.stderr)
         return r.stdout
@@ -89,6 +89,30 @@ class GatesTest(unittest.TestCase):
         self.escribir('specs/020-ensayo/spec.md', SPEC)
         self.escribir('specs/001-tickets/spec.md', '# MDA-1\n- R1. Que ande bien.\n')
         self.assertIn('no frena', self.correr('eval_spec.py', 0))
+
+    def salteados(self, casos, codigo):
+        self.escribir('pytest.xml', f'<testsuites><testsuite>{casos}</testsuite></testsuites>')
+        return self.correr('salteados.py', codigo, 'pytest.xml')
+
+    def test_salteados_ninguno(self):
+        self.assertIn('OK', self.salteados('<testcase classname="tests.test_sla" name="test_r1_a"/>', 0))
+
+    def test_salteados_frena_y_dice_cual_y_por_que(self):
+        salida = self.salteados('<testcase classname="tests.test_sla" name="test_r1_a"/>'
+                                '<testcase classname="tests.test_sla" name="test_r2_b">'
+                                '<skipped type="pytest.skip" message="después lo veo"/></testcase>', 1)
+        self.assertIn('tests.test_sla::test_r2_b: después lo veo', salida)
+        self.assertNotIn('test_r1_a', salida)
+
+    def test_salteados_frena_un_xfail(self):
+        self.assertIn('test_r1_a', self.salteados('<testcase classname="t" name="test_r1_a">'
+                                                  '<skipped type="pytest.xfail" message=""/></testcase>', 1))
+
+    def test_salteados_un_reporte_sin_tests_no_pasa(self):
+        self.assertIn('no tiene tests', self.salteados('', 1))
+
+    def test_salteados_sin_reporte_no_pasa(self):
+        self.assertIn('no se pudo leer', self.correr('salteados.py', 1, 'no-existe.xml'))
 
 
 if __name__ == '__main__':

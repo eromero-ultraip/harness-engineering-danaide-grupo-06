@@ -22,7 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose up -d --build --wait api
-      - run: docker compose exec -T api pytest -q
+      - run: docker compose exec -T api pytest -q --junitxml=/tmp/pytest.xml
+      - run: docker compose cp api:/tmp/pytest.xml /tmp/pytest.xml
+      - name: Ningún test salteado
+        run: python3 .github/gates/salteados.py /tmp/pytest.xml
       - if: failure()
         run: docker compose logs --tail 100
 
