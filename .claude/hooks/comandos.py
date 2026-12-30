@@ -1,13 +1,13 @@
 """Hook PreToolUse de Claude Code: tres carriles para los comandos de terminal.
 
 - Nunca (deny): push a main, push forzado, --no-verify, borrado recursivo forzado, ejecutar algo
-  bajado de internet y tocar archivos con secretos.
+  bajado de internet, tocar archivos con secretos y mergear un PR.
 - Con OK (ask): cualquier otro push y los borrados recursivos sin forzar. Pregunta a la persona.
 - Solo: el resto. El hook no opina y siguen los permisos normales de Claude Code.
 
 Es un control de seguridad y falla cerrado: en settings.json lleva onFailure «block». Lee el texto
-del comando, así que no ve lo que hace por dentro un script ni un comando armado para esconderse:
-main además está protegido en GitHub.
+del comando, así que no ve lo que hace por dentro un script ni un comando armado para esconderse.
+Tampoco frena bajar un archivo y ejecutarlo en otro paso. main además está protegido en GitHub.
 """
 import json
 import re
@@ -113,6 +113,8 @@ def mirar(texto, cwd, nivel=0):
         es_texto = nombres[0] in SOLO_NOMBRAN or nombres[:2] in (['git', 'commit'], ['git', 'check-ignore'])
         if not es_texto and any(nombra_secreto(p) for p in palabras):
             halladas.append(('deny', 'toca un archivo que puede tener secretos. Lo abre una persona; usá .env.example.'))
+        if nombres[:3] == ['gh', 'pr', 'merge']:
+            halladas.append(('deny', 'el PR lo mergea otra persona del grupo, no el agente.'))
         if nombres[0] not in SOLO_NOMBRAN | {'grep', 'rg'}:
             for i, n in enumerate(nombres):
                 # El programa va primero o detrás de otro que lo lanza (sudo, timeout, xargs, find -exec).

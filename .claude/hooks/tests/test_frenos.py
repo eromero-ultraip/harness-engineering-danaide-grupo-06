@@ -30,12 +30,14 @@ NUNCA = [
     # archivos con secretos
     'cat .env', 'cat ./.env', 'cp .env /tmp/x', 'cat < .env', 'grep CLAVE .env.local', 'cat .env*', 'echo "$(cat .env)"',
     'python -c "print(open(\'.env\').read())"', 'git add .env', 'cat certs/servidor.pem', 'ls && cat secrets/token.txt',
-    'docker compose --env-file=.env config', 'git show HEAD:.env',
+    'docker compose --env-file=.env config', 'git show HEAD:.env', 'cat certs/server.key',
+    # el PR lo mergea otra persona
+    'gh pr merge 15', 'cd app && gh pr merge --squash 15',
 ]
 CON_OK = ['git push', 'git push -u origin MDA-6-sla-vencido', 'git push origin HEAD', 'rm -r app/viejo',
           'find . -name "*.log" -delete']
 PASA = [
-    'git status -sb', 'git fetch origin main', 'git pull --ff-only origin main', 'git switch main', 'git diff origin/main',
+    'git status -sb', 'gh pr view 15', 'git fetch origin main', 'git pull --ff-only origin main', 'git switch main', 'git diff origin/main',
     'git commit -m "MDA-6 T1: no hacer git push origin main ni leer .env"', 'rm archivo.txt', 'rm -f archivo.txt',
     'docker compose up -d --build --wait', 'docker compose exec api pytest -q', 'cat .env.example',
     'curl -s http://localhost:8000/openapi.json | python -c "import sys, json; print(json.load(sys.stdin))"',
@@ -55,6 +57,7 @@ POWERSHELL_PASA = ['Get-ChildItem app', 'Remove-Item archivo.txt -Force', 'Get-C
                    'docker compose ps; git status']
 
 ARCHIVOS_NUNCA = ['.env', 'C:\\repo\\.env', '/repo/.env.local', 'frontend/.env.production', 'certs/clave.pem', 'a/b.pfx',
+                  'certs/server.key',
                   'secrets/token.txt', '/home/x/.ssh/id_ed25519', 'credentials.json']
 ARCHIVOS_PASA = ['.env.example', 'app/config.py', 'docs/env.md', 'frontend/lib/sesion.ts', 'tests/test_secrets.py']
 
@@ -81,7 +84,11 @@ class FrenosTest(unittest.TestCase):
         self.comprobar('comandos.py', 'Bash', 'command', NUNCA, 'deny')
 
     def test_comandos_con_ok(self):
-        self.comprobar('comandos.py', 'Bash', 'command', CON_OK, 'ask')
+        with tempfile.TemporaryDirectory() as repo:  # en otra rama: parado en main, «git push» da deny
+            subprocess.run(['git', 'init', '-q', '-b', 'MDA-6-x', repo], check=True)
+            for comando in CON_OK:
+                with self.subTest(comando=comando):
+                    self.assertEqual(decision('comandos.py', 'Bash', {'command': comando}, repo), 'ask')
 
     def test_comandos_que_pasan(self):
         self.comprobar('comandos.py', 'Bash', 'command', PASA, 'pasa')

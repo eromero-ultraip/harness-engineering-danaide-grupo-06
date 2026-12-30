@@ -16,7 +16,7 @@ import sys
 SENSIBLE = re.compile(
     r'''(?:^|[\s/'"=:@(<>`,])
         (?: \.env(?!\.example(?![\w.-]))(?:\.[\w-]+)*\*?
-          | [\w.*-]+\.(?:pem|p12|pfx)
+          | [\w.*-]+\.(?:pem|key|p12|pfx)
           | id_(?:rsa|ed25519|ecdsa)
           | credentials\.json
           | secrets/[^\s'"]*
