@@ -57,4 +57,4 @@ leela antes de proponer cambios.
 - `constitution.md`: solo con acuerdo del equipo.
 - La casilla de `specs/backlog.md`: la marca `verificar_cierre.py`, nunca a mano.
 - El spec de una fase ya aprobada sin avisar al equipo.
-- `.env`, secretos y credenciales: nunca al repo.
+- `.env`, secretos y credenciales: nunca al repo. Los hooks `contexto` y `comandos` frenan abrirlos, el push a `main` y los borrados forzados.
