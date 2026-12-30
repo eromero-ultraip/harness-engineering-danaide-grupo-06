@@ -23,3 +23,65 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/openapi.json')"]
+      interval: 5s
+      start_period: 60s
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/ingreso').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      start_period: 60s
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Tests del front. No arrancan con `docker compose up`: se corren con
+  # `docker compose run --rm vitest` y `docker compose run --rm e2e`.
+  # Copian el codigo adentro del contenedor para no escribir en el repo.
+  vitest:
+    image: node:24-slim
+    profiles: ["tests"]
+    working_dir: /srv
+    volumes:
+      - ./frontend:/repo/frontend:ro
+      - ./app:/repo/app:ro # un test compara las opciones del front con las de la API
+    command:
+      - sh
+      - -ec
+      - |
+        tar cf - -C /repo --exclude=node_modules --exclude=.next app frontend | tar xf -
+        cd frontend
+        npm ci --no-audit --no-fund
+        npm test
+
+  e2e:
+    # La version tiene que ser la de @playwright/test en frontend/package.json.
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    profiles: ["tests"]
+    working_dir: /srv
+    # Comparte la red de web para usar localhost: con http://web:3000 Chromium pasa a HTTPS y falla.
+    network_mode: "service:web"
+    ipc: host
+    environment:
+      BASE_URL: http://localhost:3000
+      API_URL: http://api:8000
+    volumes:
+      - ./frontend:/repo/frontend:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        tar cf - -C /repo --exclude=node_modules --exclude=.next frontend | tar xf -
+        cd frontend
+        npm ci --no-audit --no-fund
+        npm run e2e -- --reporter=list

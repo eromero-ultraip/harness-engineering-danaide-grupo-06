@@ -9,12 +9,14 @@ disable-model-invocation: true
 Lleva una fase terminada hasta el PR. **No mergea**: el merge lo hace una persona del grupo después
 de revisar.
 
-En este repo: ramas `MDA-n-<tema>`, specs en `specs/NNN-<tema>/spec.md`, tests en `tests/`
-con nombre `test_r<n>_...`.
+En este repo: ramas `MDA-n-<tema>`, specs en `specs/NNN-<tema>/spec.md`, tests de API en `tests/`
+con nombre `test_r<n>_...` y tests de pantalla en `frontend/e2e/` con nombre `r<n>: ...`. Los archivos
+de test nombran la fase en sus primeras cinco líneas.
 
 ## Antes de empezar
 
-- La base tiene que estar arriba: `docker compose up -d db`.
+- La app completa tiene que estar arriba y con el código de la rama: `docker compose up -d --build`.
+  Si el repo todavía no tiene `frontend/`, alcanza con `docker compose up -d db`.
 - El subagente `revisor` ya corrió sobre la rama y cada hallazgo está resuelto o tiene una
   decisión anotada para el PR. Si no corrió, frenar y pedirlo: el cierre va después de la
   revisión, no antes.
@@ -24,11 +26,12 @@ con nombre `test_r<n>_...`.
 1. **Fase.** Sacar la historia `MDA-n` del nombre de la rama y buscar su spec en
    `specs/*/spec.md`. Si no hay spec, frenar: sin spec no hay fase que cerrar.
 2. **Verificación.** Ejecutar `.venv/Scripts/python .claude/skills/cerrar-fase/verificar_cierre.py` (en Linux o macOS, `.venv/bin/python`). Este comando
-   identifica la fase y el spec, corre los tests, comprueba un test aprobado por cada criterio y
+   identifica la fase y el spec, corre pytest, Vitest y Playwright, comprueba un test aprobado por
+   cada criterio (de Playwright si es `[UI]`, de pytest si no) y
    recién entonces marca la casilla del backlog. No marques la casilla por otra vía.
 3. **Si dice «NO SE CIERRA».** Mostrar su salida: qué criterios tienen test y cuáles no, o por qué
    no corrieron los tests. Para los criterios sin test, proponer el nombre de cada test
-   (`test_r<n>_<qué verifica>`) sin escribirlos: se escriben solo con OK explícito, y después se
+   (`test_r<n>_<qué verifica>`, o `r<n>: <qué verifica>` si es `[UI]`) sin escribirlos: se escriben solo con OK explícito, y después se
    vuelve al paso 2. **Terminar ahí:** no marcar la casilla y no preparar ni abrir un PR de cierre,
    aunque pidan anotar los faltantes en el PR. Una excepción necesita cambiar primero el proceso con
    el equipo; una respuesta ambigua no autoriza a cerrar.
@@ -40,7 +43,7 @@ con nombre `test_r<n>_...`.
    que un test sea correcto: el revisor debe leerlo y compararlo con el criterio.
 5. **PR.** Escribir el cuerpo del PR:
    - historia y link al spec;
-   - la tabla de trazabilidad;
+   - la tabla de trazabilidad, con cada criterio, si es de API o de pantalla, y su test;
    - decisiones y desvíos: lo que el código descubrió y el spec no decía, y qué se hizo (reintentar,
      replanear o escalar);
    - qué tiene que mirar quien revisa.

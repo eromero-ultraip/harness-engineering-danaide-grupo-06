@@ -1,6 +1,6 @@
 # Mesa de Ayuda
 
-Una API para gestionar tickets de soporte con SLA y escalamiento. Este repo arranca vacío: lo
+Una API con su front web para gestionar tickets de soporte con SLA y escalamiento. Este repo arranca vacío: lo
 construimos entre todos, de a una fase por vez, trabajando con un agente de código.
 
 ## Input de los stakeholders
@@ -27,6 +27,7 @@ Martín ya cargó estas historias. Las claves son las de Jira; el número no es 
 - **MDA-6** SLA vencido: marcar el ticket y escalarlo.
 - **MDA-7** Reportes para operaciones: abiertos por nivel y cumplimiento de SLA.
 - **MDA-8** SLA: la primera respuesta y el cierre detienen el reloj.
+- **MDA-9** Front end de lo que ya hace la API: sesión, tickets, vencimientos y escalamiento.
 
 ## Cómo arranca cada grupo
 
@@ -53,12 +54,32 @@ los cambios.
 docker compose up --build
 ```
 
-Levanta PostgreSQL y la API. La documentación interactiva (Swagger) queda en
+Levanta PostgreSQL, la API y el front. El front queda en http://localhost:3000 y la documentación interactiva (Swagger) queda en
 http://localhost:8000/docs. Para correr las pruebas dentro del contenedor:
 
 ```
 docker compose exec api pytest
 ```
+
+Las pruebas del front corren con Node 24, con todo levantado. La primera vez hay que instalar las
+dependencias y el navegador:
+
+```
+npm --prefix frontend ci
+npm --prefix frontend exec playwright install chromium
+npm --prefix frontend test
+npm --prefix frontend run e2e
+```
+
+### Usuarios para entrar
+
+Para entrar al front (http://localhost:3000) usá el usuario `agente`. Son usuarios sintéticos que la
+API carga al arrancar; también sirven para pedir el token en Swagger con `POST /sesion`.
+
+| Usuario | Contraseña | Qué pasa al ingresar |
+| --- | --- | --- |
+| `agente` | `agente-sintetico` | Entra y puede ver, crear y escalar tickets |
+| `operaciones` | `operaciones-sintetico` | Ve el aviso de que su rol no tiene acceso, hasta que MDA-7 le sume su pantalla |
 
 ## Cómo trabajamos
 
