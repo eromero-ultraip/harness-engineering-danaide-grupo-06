@@ -21,7 +21,7 @@ leela antes de proponer cambios.
 | `.claude/agents/` | Subagente `revisor` | Antes de abrir un PR |
 | `.claude/hooks/`, `.claude/settings.json` | Hook `spec_primero`: frena editar código fuera de una rama `MDA-n` o sin su spec | Si un `Write`/`Edit` aparece bloqueado |
 | `.github/workflows/gates.yml`, `.github/gates/` | Controles que corren en cada PR: tests, trazabilidad, eval del spec y secretos | Si un control da rojo en el PR |
-| `docs/` | Material de la cursada (MCP de GitHub) | Si hace falta |
+| `docs/` | Checklist de harness seguro y material de la cursada (MCP de GitHub) | Si cambia un control del harness |
 
 ## Cómo se corre
 
